@@ -414,14 +414,21 @@ function save(){
  stateLabel()
 }
 function exposed(ids){let n=S.seen.length;for(const id of ids)if(C[id]&&!S.seen.includes(id))S.seen.push(id);if(S.seen.length!==n)save()}
-function choose(id){return S.seen.includes(id)?'已接触':'未见'}
+function choose(id){return S.seen.includes(id)||alreadyRead.has(id)?'已接触':'未见'}
 function last(id){return S.log.slice().reverse().find(a=>a.id===id)}
 function count(a){return a.answers.filter(r=>r.p===0).length}
 function missed(a){return a.answers.some(x=>x.p!==0)}
 const uncertain=a=>a.answers.some(x=>x.c!==2);
 const over=a=>a.answers.some(x=>x.c===2&&x.p>0);
 const practice=id=>S.log.filter(a=>a.id===id);
-const isNew=c=>!S.seen.includes(c.id);
+const alsoInMix={"X01":"C01","X02":"C02","X03":"C09","X04":"C12","X05":"E05","X06":"E06","X07":"E09","X08":"E04","X09":"E08","X10":"E14","X11":"C14","X12":"H01","X13":"H02","X14":"H03","X15":"H05","X16":"H06","X17":"E10","X18":"G01","X19":"G02","X20":"G03","X21":"G05","X22":"G10","X23":"E02","X24":"E12"};
+ let alreadyRead=new Set();
+ function readMix(){
+  try{const p=JSON.parse(localStorage.getItem('echo.pocket.mix.v4')||'{}');alreadyRead=new Set((p?.seen||[]).map(k=>alsoInMix[k]).filter(Boolean))}
+  catch(_){alreadyRead=new Set()}
+ }
+ readMix();window.addEventListener('storage',readMix);
+ const isNew=c=>!S.seen.includes(c.id)&&!alreadyRead.has(c.id);
 function profile(id){
  let xs=practice(id),a=xs[xs.length-1];
  if(!a)return {attempts:0};
@@ -846,7 +853,7 @@ function dashboard(){
  const clue=wait&&wait.mode!=='study'?`<span data-left>${sec(remaining(wait))}</span>`:pending()?'进度已暂存':fresh.length+' 例未见';
  const modeText=p.mode==='study'?'不限时，三问依次锁定。交卷后再看答案。':p.mode==='quick'?'每例 5 分钟，只计锁定答案。离开页面也计时。':'每例 5 分钟，先口述再逐项自评或请带教打分。';
  return `<div class="between lead"><h1>影像进阶</h1>${nav('library','病例目录 '+I('right',15),'txt')}</div>
- <div class="columns home"><div class="flow">
+ <div class="columns home"><div class="flow"><a href="./mix.html" class="rowcard" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--mint);text-decoration:none"><div><strong>混合判读　4.0</strong><p class="hint">正常、变异及常见病混抽 · 144 题</p></div>${I("right",20)}</a>
  <div class="hero">${motif()}<div class="overline">${h(intro)}</div>
  <h2>${name}</h2><div class="sub">${clue}　·　已练 ${done} / 56</div>
  ${btn('draw','',cta+I('next',18),'sun',!list.length&&!pending()?'disabled':'')}
