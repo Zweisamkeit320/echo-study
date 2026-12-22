@@ -789,7 +789,7 @@ const filmPath=f=>temp.has(f)&&(!f.endsWith('.mp4')||canPlayInTab)?temp.get(f):f
 function releaseURLs(){
  for(const u of temp.values())URL.revokeObjectURL(u);
  for(const v of nativePool.values()){v.removeAttribute('src');v.load()}
- nativePool.clear();temp.clear();canPlayInTab=false;cancelled=true;cacheText='';cacheOK=false
+ nativePool.clear();temp.clear();canPlayInTab=false;haltDownloads();cacheText='';cacheOK=false
 }
 function listFiles(){
  if(!S.run)return [];
@@ -803,10 +803,10 @@ function cacheLine(){
  const files=listFiles();
  if(!files.length)return '';
  return btn('buffer','',busy?'停止预载':cacheOK?'重新核对缓存':I('cloud',16)+'提前加载 · '+size(files.reduce((s,x)=>s+x[1],0)),'soft block')+
- `<p role="status" class="hint">${h(cacheText||'浏览器若不支持长期缓存，将尝试在本页临时预载。')}</p>`
+ `<p role="status" class="hint" id="downloadText">${h(cacheText||'浏览器若不支持长期缓存，将尝试在本页临时预载。')}</p>`
 }
 function writeCache(s){
- cacheText=s;if($('prepareFiles'))$('prepareFiles').innerHTML=cacheLine()
+ cacheText=s;if($('prepareFiles')){if(busy&&$('prepareFiles').dataset.busy==='true'&&$('downloadText'))$('downloadText').textContent=s;else{$('prepareFiles').dataset.busy=String(busy);$('prepareFiles').innerHTML=cacheLine()}}
 }
 async function getStore(){
  if(!window.isSecureContext||!navigator.serviceWorker||!window.caches||filePage)return null;
@@ -823,26 +823,74 @@ async function getStore(){
   return await caches.open(bucket)
  }catch(_){return null}
 }
-async function bytes(f,n){
- const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
- try{
-  const resp=await fetch(absolute(f),{cache:'reload',signal:ac.signal});
-  if(resp.status!==200)throw Error('连接不完整');
-  const data=await resp.blob();
-  if(n&&data.size!==n)throw Error('大小不符');
-  if(f==='mix.html'&&!(await data.text()).includes('echo.pocket.mix.v4'))throw Error('页面不是同一版');
-  const type=f.endsWith('.mp4')?'video/mp4':f.endsWith('.jpg')?'image/jpeg':resp.headers.get('content-type')||data.type;
-  return data.slice(0,data.size,type)
- }finally{clearTimeout(t)}
+const transfers=new Set();
+function haltDownloads(){
+ cancelled=true;
+ for(const controller of transfers)controller.abort()
 }
+async function bytes(f,n,onBytes=()=>{}){
+ // The same-origin media paths and sizes describe immutable files. Resume a
+ // dropped stream only when the server confirms the exact requested interval.
+ let loaded=0,chunks=[];
+ for(let attempt=0;attempt<3;attempt++){
+  if(cancelled)throw Error('已停止');
+  const ac=new AbortController();transfers.add(ac);
+  let timer;
+  const watch=(ms=55000)=>{clearTimeout(timer);timer=setTimeout(()=>ac.abort(),ms)};
+  try{
+   watch();
+   const range=!!(n&&loaded&&loaded<n);
+   const resp=await fetch(absolute(f),{
+    cache:!n||attempt?'reload':'default',signal:ac.signal,
+    headers:range?{Range:'bytes='+loaded+'-'}:{}
+   });
+   if(resp.status===206&&range&&resp.headers.get('Content-Range')==='bytes '+loaded+'-'+(n-1)+'/'+n){
+    // Keep earlier chunks. Reject mismatched or incomplete ranges below.
+   }else if(resp.status===200){loaded=0;chunks=[];onBytes(0)}
+   else throw Error('无法接续');
+   const type=f.endsWith('.mp4')?'video/mp4':f.endsWith('.jpg')?'image/jpeg':resp.headers.get('content-type')||'text/html';
+   if(resp.body&&resp.body.getReader){
+    const reader=resp.body.getReader();watch();
+    while(true){
+     const {done,value}=await reader.read();
+     if(done)break;
+     if(value&&value.byteLength){
+      watch();chunks.push(value);loaded+=value.byteLength;onBytes(loaded);
+      if(loaded>(n||1900000)){ac.abort();throw Error('响应大小异常')}
+     }
+    }
+   }else{
+    watch(240000);const part=await resp.blob();chunks.push(part);loaded+=part.size;onBytes(loaded)
+   }
+   if(n&&loaded!==n)throw Error('内容不完整');
+   let data=new Blob(chunks,{type});
+   if(f==='mix.html'&&!(await data.text()).includes('echo.pocket.mix.v4'))throw Error('格式不符');
+   return data
+  }catch(e){
+   if(cancelled||attempt===2)throw e;
+   if(!n||loaded>=n){loaded=0;chunks=[];onBytes(0)}
+  }finally{clearTimeout(timer);transfers.delete(ac)}
+ }
+}
+
 async function cacheRound(){
- if(busy){cancelled=true;writeCache('正在停止。已载入的内容会保留。');return}
+ if(busy){haltDownloads();writeCache('正在停止。已载入的内容会保留。');return}
  if(!S.run||filePage)return;
  let key=S.run.key,files=listFiles(),done=0,bad=0;
  busy=true;cancelled=false;cacheOK=false;writeCache('正在检查本机缓存能力…');
  const stopped=()=>cancelled||key!==S.run?.key;
  try{
   let store=await getStore();
+  if(stopped())return;
+  const received=new Map(),totalBytes=files.reduce((acc,f)=>acc+f[1],0);
+  let previousTime=-1e5;
+  function progress(f,n,force=false){
+   if(stopped())return;
+   if(f!=='mix.html')received.set(f,n);
+   let t=Date.now();if(!force&&t-previousTime<480)return;previousTime=t;
+   let amount=0;for(const v of received.values())amount+=v;
+   writeCache('已备好 '+done+' / '+files.length+' 份 · 影像 '+(amount?size(amount):'0')+' / '+size(totalBytes)+(bad?'，'+bad+' 份需重试':''))
+  }
   if(store)files=[['mix.html',0],...files];
   if(!store&&(!URL.createObjectURL||files.reduce((s,f)=>s+f[1],0)>68000000))throw Error('此浏览器无法安全预载整轮，请联网使用。');
   let useNative=false;
@@ -850,7 +898,7 @@ async function cacheRound(){
    const sample=files.find(([f])=>f.endsWith('.mp4'));
    if(sample&&!canPlayInTab&&!stopped()){
     try{
-     const test=await bytes(...sample);
+     const test=await bytes(...sample,n=>progress(sample[0],n));
      if(stopped())return;
      const preview=URL.createObjectURL(test);
      canPlayInTab=await canReadMovie(preview);
@@ -866,19 +914,19 @@ async function cacheRound(){
     try{
      if(useNative&&f.endsWith('.mp4')){
       if(!nativePool.has(f)&&!await nativePrep(f))throw Error('需联网播放');
-      done++;continue
+      done++;progress(f,n,true);continue
      }
      const keep=store&&n?await store.match(url):null;
      if(stopped())return;
      if(!(keep&&+(keep.headers.get('Content-Length')||0)===n)&&!(!store&&temp.has(f))){
-      let data=await bytes(f,n);
+      let data=await bytes(f,n,loaded=>progress(f,loaded));
       if(stopped())return;
       if(store)await store.put(url,new Response(data,{status:200,headers:{'Content-Type':data.type,'Content-Length':String(data.size),'Accept-Ranges':'bytes'}}));
       else temp.set(f,URL.createObjectURL(data))
      }
-     done++
+     done++;progress(f,n,true)
     }catch(e){bad++}
-    if(!stopped())writeCache('已备好 '+done+' / '+files.length+' 份'+(bad?'，'+bad+' 份需重试':''))
+    if(!stopped()&&bad)progress(f,received.get(f)||0,true)
    }
   }
   await Promise.all([next(),next()]);
@@ -886,7 +934,7 @@ async function cacheRound(){
   cacheOK=!bad&&done===files.length;
   if(!stopped())writeCache(bad?'有 '+bad+' 份未载入，请连网后重试。':store?'已缓存本轮和判读页，浏览器清理缓存后需重新加载。':useNative?'影像已由本页播放器预载。系统可能回收缓冲，仍请保持联网，勿刷新。':'仅预载到本页，请勿刷新或关闭。')
  }catch(e){if(!stopped())writeCache('预载未完成。可检查存储空间后重试，或联网使用。')}
- finally{busy=false;if($('prepareFiles'))$('prepareFiles').innerHTML=cacheLine()}
+ finally{busy=false;writeCache(cacheText)}
 }
 
 function imageBox(m){
