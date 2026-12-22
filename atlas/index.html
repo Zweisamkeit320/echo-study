@@ -18,6 +18,12 @@
  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,Arial,sans-serif;font-size:16px;line-height:1.58;letter-spacing:.005em;-webkit-text-size-adjust:100%
 }
 
+#fixedStore{margin:15px 0;border-block:1px solid var(--bd);padding:8px 0}#fixedStore .between{gap:6px}#fixedStore .between>b{font-size:.93rem}
+#fixedStore button.block{margin-top:5px} #packStatus{min-height:24px}
+[data-buffer] .soft{font-size:.88rem;padding:10px 12px}
+.sampleBar .moment{font-variant-numeric:tabular-nums;color:#c8dbe2}
+.sampleBar .watch{flex-grow:0}
+
 .sameCase{margin:14px 0}
 .sameCase button[aria-expanded=true]{background:var(--teal);color:var(--pane)}
 .sidefilm{min-width:0;container-type:inline-size}
@@ -451,7 +457,7 @@ function imageBox(m){
  <div class="vhead"><b>${h(m.caption)}</b>${btn('wide','',I('zoom',15)+'放大','expand')}</div>
  <div class="scrollpic"><div class="viewbody">
  ${m.vid?`<div class="frames" style="padding-top:${m.h/m.w*100}%"><img class="samp" data-image="sample" alt="同段原片的抽帧预览" src="m/${m.frame}" style="width:200%;height:${m.n*50}%"></div>
- <video hidden preload="none" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" controls loop muted disablepictureinpicture aria-label="${h(m.caption)}"></video>`:
+ <video hidden ${location.protocol==='file:'?'':'crossorigin="anonymous"'} preload="none" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" controls loop muted disablepictureinpicture aria-label="${h(m.caption)}"></video>`:
  `<img data-image="still" alt="${h(m.caption)}" src="${file}" width="${m.w}" height="${m.h}">`}
  </div></div>
  <div class="me" role="status" hidden></div>
@@ -623,7 +629,7 @@ function fourView(){
  const fresh=fixedIDs.every(id=>fixedRecord(id)?.fresh||(S.run?.fixed&&S.run.id===id&&S.run.fresh)||isNew(C[id]));
  const total=recs.reduce((n,a)=>n+count(a),0);
  return back()+`<h1 class="lead">四科各练一例</h1><div class="columns"><div class="flow">${panel('固定试做 A',note('顺序和时长固定，选项顺序随机。每例三问，进入病例后倒计时 5 分钟。交卷后可看解析，下一例可改天继续。')+dot(recs.length,4)+
- `<div class="rows">${fixedIDs.map((id,i)=>{
+ `${!pending()?cacheShort():''}<div class="rows">${fixedIDs.map((id,i)=>{
   const c=C[id],a=fixedRecord(id),cur=next===id;
   return `<div class="line"><span class="lozenge ${id[0]}">${i+1}</span><span class="grow"><b>${groups[id[0]]}</b>${note(id+' · '+(a?(a.fresh?'初见':'复练')+' · '+count(a)+'/3':S.run?.id===id&&S.run.fixed?'计时中':choose(id)))}</span>${a?nav('result/'+a.key,'复盘','soft'):cur?btn('fixed',id,S.run?'继续':'开始','primary'):pill('待练')}</div>`
  }).join('')}</div>`+
@@ -1207,10 +1213,131 @@ function csvOut(){
  download('\uFEFF题号,机会数,答对,答对率,漏答,有把握却错,已答中位秒,病例曾播放,参考项0,干扰1,干扰2,干扰3,干扰4\r\n'+rows.join('\r\n'),'影像进阶_试做汇总_'+labMode+'.csv','text/csv;charset=utf-8')
 }
 
+// Only activated by an explicit request. Progress and draft data never enter the media cache.
+const atlasBucket='echo-study.atlas.3.0', localFile=location.protocol==='file:',localURL=s=>new URL(s,location.href.split('#')[0]).href;
+const packKinds={fixed:'固定四例',...groups};
+let inventory=new Set(),ongoing='',interrupted=false,packText='',supported=null;
+function packList(k){
+ const list=k==='fixed'?fixedIDs.map(id=>C[id]):all.filter(c=>c.id[0]===k);
+ return list.flatMap(c=>c.media.flatMap(m=>m.vid?[
+  ['m/'+m.frame,m.frameBytes],m.lo&&!S.prefs.hq?['m/'+m.lo,m.loBytes]:['m/'+m.file,m.size]
+ ]:[['m/'+m.file,m.size]]))
+}
+function packSize(k){return size(packList(k).reduce((v,p)=>v+p[1],0))}
+function controlled(){
+ try{return navigator.serviceWorker?.controller?.scriptURL===localURL('sw.js')}catch(e){return false}
+}
+function packStatus(k){
+ const xs=packList(k),count=xs.filter(a=>inventory.has(localURL(a[0]))).length;
+ return {count,total:xs.length,ready:count===xs.length&&inventory.has(localURL('index.html'))&&controlled()}
+}
+function packButton(k){
+ const s=packStatus(k),task=ongoing===k,txt=supported===false?'请联网练习':s.ready?'已缓存 · 重新核对':task?'停止缓存':(s.count?'继续缓存':'提前缓存')+' · '+packSize(k);
+ return btn('storeMovies',k,txt,'soft block',(!task&&ongoing||supported===false)?'disabled':'')
+}
+function cacheShort(){
+ if(localFile||fixedIDs.every(fixedRecord))return '';
+ return `<div id="fixedStore"><div class="between"><b>网速慢时先存四例</b>${nav('packs','更多','txt')}</div><div data-buffer="fixed">${packButton('fixed')}</div>
+ <p class="hint" id="packStatus" role="status">${h(packText||'缓存不计时。完成后用同一浏览器打开。')}</p></div>`
+}
+function packPage(){
+ if(localFile)return back('docs','资料')+panel('离线学习包','<p>图片与视频已随资料包提供。保持目录完整即可使用。</p>');
+ return back('docs','资料')+`<h1 class="lead">提前缓存影像</h1>`+
+ panel('准备好再计时',`<p>当前采用${S.prefs.hq?'清晰版':'省流优先'}。仅在点击后读取对应视频和图片，不打开题目。请保持页面在前台。</p>
+ <div class="rows">${Object.keys(packKinds).map(k=>`<div class="line"><span class="grow"><b>${packKinds[k]}</b><small id="num-${k}">${packSize(k)} · 媒体</small></span><div data-buffer="${k}">${packButton(k)}</div></div>`).join('')}</div>
+ <p id="packStatus" class="hint" role="status">${h(packText||'建议先缓存四例。')}</p>${nav('four','去四科试做','primary block')}`)+
+ panel('怎样确认能离线练？',`<p>完成后请留在同一浏览器，断网重新打开此影像入口，确认能进页面。部分微信版本或隐私模式会限制存储，此时请保持联网。</p>
+ <p>按当前画质缓存。切换画质、原自习室、站外论文和双人汇总页仍可能需要联网。缓存可能被系统清理，个人进度请另行备份。</p>${btn('dropMedia','','清除影像缓存','txt')}`)
+}
+function refreshButtons(){
+ if(!['packs','four'].includes(place))return;
+ $$('[data-buffer]').forEach(el=>{
+  const k=el.dataset.buffer,s=packStatus(k),num=$('num-'+k);
+  if(num)num.textContent=`${s.count} / ${s.total} 份媒体 · ${packSize(k)}`;
+  el.innerHTML=packButton(k)
+ });
+ if($('packStatus'))$('packStatus').textContent=packText||(packStatus('fixed').ready?'四例已按本机当前画质缓存。可在同一浏览器开练。':'缓存不计时。完成后用同一浏览器打开。')
+}
+async function surveyCache(){
+ if(localFile||ongoing)return;
+ try{
+  if(!isSecureContext||!('serviceWorker'in navigator)||!('caches'in window))throw 0;
+  supported=true;
+  if(await caches.has(atlasBucket)){
+   const c=await caches.open(atlasBucket);
+   inventory=new Set((await c.keys()).map(r=>r.url))
+  }else inventory=new Set()
+ }catch(e){supported=false;packText='当前浏览器未开放此功能，可以联网直接练习。'}
+ refreshButtons()
+}
+async function workerReady(){
+ if(controlled())return;
+ await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+ for(let i=0;i<80&&!controlled();i++)await new Promise(r=>setTimeout(r,125));
+ if(!controlled())throw Error('control')
+}
+async function putMedia(cache,path,len=0){
+ const url=localURL(path);
+ if(len&&inventory.has(url))return;
+ const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+ const timer=setTimeout(()=>ctl?.abort(),70000);
+ try{
+  const r=await fetch(url,{cache:'reload',credentials:'omit',signal:ctl?.signal});
+  if(r.status!==200||r.redirected)throw Error('status');
+  const data=await r.arrayBuffer();
+  let type=path.endsWith('.mp4')?'video/mp4':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.png')?'image/png':path.endsWith('.svg')?'image/svg+xml':'text/html';
+  if((!r.headers.get('content-type')?.toLowerCase().startsWith(type))||(len&&data.byteLength!==len))throw Error('media');
+  if(type==='text/html'){
+   let html=new TextDecoder().decode(data);
+   if(!html.includes('const DB={"cases"')||!html.includes("version='"+version+"'")||!html.includes('影像进阶 · 超声自习室')||!html.includes(atlasBucket))throw Error('page');
+   type+='; charset=utf-8'
+  }
+  const response=new Response(data,{headers:{'Content-Type':type,'Content-Length':String(data.byteLength),'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'}});
+  await cache.put(url,response);inventory.add(url)
+ }finally{clearTimeout(timer)}
+}
+async function storeSet(k){
+ if(localFile||!own(packKinds,k))return;
+ if(ongoing){
+  if(ongoing===k){interrupted=true;packText='完成当前文件后停止。';refreshButtons()}
+  return
+ }
+ const task=packList(k),pref=S.prefs.hq;
+ interrupted=false;ongoing=k;packText='正在检查浏览器存储…';refreshButtons();
+ let missed=0;
+ try{
+  await workerReady();const cache=await caches.open(atlasBucket);
+  inventory=new Set((await cache.keys()).map(r=>r.url));
+  const shell=['index.html','../icon.svg','../apple.png'];
+  for(const f of shell)if(!inventory.has(localURL(f)))await putMedia(cache,f);
+  const todo=task.filter(([f])=>!inventory.has(localURL(f)));
+  async function next(){
+   while(todo.length&&!interrupted){
+    const [f,n]=todo.shift();
+    try{await putMedia(cache,f,n)}catch(e){missed++;if(e?.name==='QuotaExceededError'||missed>=3)interrupted=true}
+    const num=task.filter(a=>inventory.has(localURL(a[0]))).length;
+    packText=`${packKinds[k]} · 已存 ${num} / ${task.length} 份媒体。${interrupted?'准备停止。':''}`;refreshButtons()
+   }
+  }
+  await Promise.all([next(),next()]);
+  inventory=new Set((await cache.keys()).map(r=>r.url));
+  const complete=task.every(([f])=>inventory.has(localURL(f)))&&inventory.has(localURL('index.html'))&&controlled();
+  packText=complete?packKinds[k]+'已按所选画质缓存。'+(pref!==S.prefs.hq?'画质已更改，请按当前设置补存。':'可在同一浏览器练习。'):'未全部存好。请检查网络或可用空间，点继续可补存。'
+ }catch(e){packText='未能完成缓存。请联网练习，或在支持离线存储的浏览器中重试。'}
+ finally{ongoing='';refreshButtons()}
+}
+function clearSet(){
+ if(ongoing)return tip('请先停止缓存。');
+ ask('清除本浏览器的影像缓存？','只清除影像进阶的网页和媒体缓存。个人笔记、进度和原自习室不受影响。',async()=>{
+  try{await caches.delete(atlasBucket);inventory.clear();packText='影像缓存已清除。'}catch(e){packText='未能清除，请检查当前浏览器设置。'}
+  refreshButtons()
+ },'清除影像缓存')
+}
+
 function docs(){
  let r=Object.values(refs),rn=r.filter(a=>a.review.length).length,ar=r.filter(a=>a.peer).length,ed=r.filter(a=>!a.review.length&&!a.peer&&a.editor).length;
  return `<h1 class="lead">资料与设置</h1><div class="columns"><div class="flow">
- ${panel('本机进度',note('进度只保存在当前入口，不自动跨设备同步。微信和系统浏览器可能各有一份。')+nav('backup',I('cloud',18)+'备份与恢复','primary block')+toggle('hq','优先播清晰版',S.prefs.hq)+note('默认先看抽帧预览，点播放才下载该段视频。较长原片提供两档，放大细节建议用清晰版。'))}
+ ${panel('本机进度',note('进度只保存在当前入口，不自动跨设备同步。微信和系统浏览器可能各有一份。')+nav('backup',I('cloud',18)+'备份与恢复','primary block')+(localFile?'':nav('packs',I('save',17)+'提前缓存影像','soft block'))+toggle('hq','优先播清晰版',S.prefs.hq)+note('默认先看抽帧预览，点播放才下载该段视频。较长原片提供两档，放大细节建议用清晰版。'))}
  ${panel('原自习室',`<div class="rows">
  <a class="caseitem" href="../index.html#sprint"><span class="grow">住培强化与理论模考</span>${I('right')}</a>
  <a class="caseitem" href="../index.html#bedside"><span class="grow">10 项上机核对</span>${I('right')}</a>
@@ -1241,12 +1368,12 @@ function revealOK(ids,fn){
  if(ids.every(id=>S.seen.includes(id)))return fn();
  ask('现在查看原文信息？','这会揭示病例信息，并将 '+ids.join('、')+' 标为已接触。',()=>{exposed(ids);fn()},'继续查看')
 }
-const screens={home:dashboard,four:fourView,run:running,circuit:circuitView,result:result,oral:oralView,stats:viewStats,library,pairs:paired,pair,docs,sources,team:team,assess:assessment,judge,ops:opView,lab,backup};
+const screens={home:dashboard,four:fourView,run:running,circuit:circuitView,result:result,oral:oralView,stats:viewStats,library,pairs:paired,pair,docs,sources,team:team,assess:assessment,judge,ops:opView,lab,backup,packs:packPage};
 function paint(keep=false){
  closeModal();
  const y=window.scrollY;
  let home=place==='home';
- let active=one(place,['stats','pairs','pair','result','oral'])?'stats':one(place,['team','assess','judge','ops','lab'])?'team':one(place,['docs','backup','sources'])?'docs':'home';
+ let active=one(place,['stats','pairs','pair','result','oral'])?'stats':one(place,['team','assess','judge','ops','lab'])?'team':one(place,['docs','backup','sources','packs'])?'docs':'home';
  $('bar').innerHTML=`<div class="barin"><a href="../index.html" class="brand" aria-label="返回超声自习室"><img src="../icon.svg" width="30" height="30" alt="">超声自习室 <span>3.0</span></a>
  ${S.run&&place!=='run'?nav('run',I('play',14)+'继续 '+S.run.id,'txt'):nav('backup','<i class="dot"></i><span id="saved">本机保存</span>','status')}</div>`;
  $('focus').innerHTML=screens[place](arg);
@@ -1254,6 +1381,7 @@ function paint(keep=false){
  $('nav').innerHTML=`<div class="navin">${[['home','盲读','read'],['stats','复盘','stat'],['team','带教','teach'],['docs','资料','book']].map(([v,t,i])=>nav(v,I(i)+t,'navbtn',v===active?'aria-current="page"':'')).join('')}</div>`;
  document.body.dataset.page=place;stateLabel();
  if(place==='run')selection();
+ if(place==='packs'||place==='four')surveyCache();
  if(place==='oral'&&$('rateSum'))readingRate();
  if(keep)window.scrollTo(0,y);else{window.scrollTo(0,0);$('focus').focus({preventScroll:true})}
 }
@@ -1297,8 +1425,10 @@ function handle(n,v,b,e){
  if(n==='yes'){let cb=ask.next;closeModal();ask.next=null;return cb?.()}
  if(one(n,['quality','movie','frame','wide','speed','nudge','still','magnify','scale']))return mediaAction(n,v,b);
  if(n==='group'||n==='kind'||n==='mode'){S.prefs[n]=n==='group'&&S.prefs[n]===v?'all':v;save();paint(true);return}
- if(n==='toggle'){S.prefs[v]=!S.prefs[v];save();paint(true);return}
+ if(n==='toggle'){if(v==='hq'&&!ongoing)packText='';S.prefs[v]=!S.prefs[v];save();paint(true);return}
  if(n==='draw')return draw();
+ if(n==='storeMovies')return storeSet(v);
+ if(n==='dropMedia')return clearSet();
  if(n==='fixed')return startFixed(v);
  if(n==='case'){
   if(pending()){if(S.run?.id===v)return go('run');return tip('已有练习暂存，请先完成。')}
