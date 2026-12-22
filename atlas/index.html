@@ -1295,53 +1295,81 @@ async function workerReady(){
  for(let i=0;i<80&&!controlled();i++)await new Promise(r=>setTimeout(r,125));
  if(!controlled())throw Error('control')
 }
-async function putMedia(cache,path,len=0){
- const url=localURL(path);
- if(len&&inventory.has(url))return;
- const ctl=typeof AbortController!=='undefined'?new AbortController():null;
- const timer=setTimeout(()=>ctl?.abort(),70000);
+const transfers=new Set();
+async function downloadMedia(path,expected,partial){
+ const ctl=typeof AbortController==='function'?new AbortController():null;
+ if(ctl)transfers.add(ctl);
+ let timer;const reset=(ms=90000)=>{clearTimeout(timer);timer=setTimeout(()=>ctl?.abort(),ms)};
  try{
-  const r=await fetch(url,{cache:'reload',credentials:'omit',signal:ctl?.signal});
+  reset();
+  const r=await fetch(localURL(path),{cache:'default',credentials:'omit',signal:ctl?.signal});
   if(r.status!==200||r.redirected)throw Error('status');
-  const data=await r.arrayBuffer();
   let type=path.endsWith('.mp4')?'video/mp4':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.png')?'image/png':path.endsWith('.svg')?'image/svg+xml':'text/html';
-  if((!r.headers.get('content-type')?.toLowerCase().startsWith(type))||(len&&data.byteLength!==len))throw Error('media');
-  if(type==='text/html'){
-   let html=new TextDecoder().decode(data);
+  if(!partial&&!r.headers.get('content-type')?.toLowerCase().startsWith(type))throw Error('type');
+  let data;
+  if(!r.body?.getReader){
+   reset(900000);
+   data=new Uint8Array(await r.arrayBuffer());
+   if(partial)await partial(data,data.length);
+  }else{
+   const reader=r.body.getReader();
+   let len=0;
+   data=new Uint8Array(expected||1048576);
+   for(;;){
+    reset();
+    const x=await reader.read();
+    if(x.done)break;
+    if(interrupted||len+x.value.length>data.length){await reader.cancel();throw Error('size')}
+    data.set(x.value,len);len+=x.value.length;
+    if(partial)await partial(data,len)
+   }
+   if(!expected)data=data.slice(0,len);
+   else if(expected!==len)throw Error('length')
+  }
+  if(!data.length||(expected&&data.length!==expected))throw Error('length');
+  if(type==='text/html'&&!partial){
+   const html=new TextDecoder().decode(data);
    if(!html.includes('const DB={"cases"')||!html.includes("version='"+version+"'")||!html.includes('影像进阶 · 超声自习室')||!html.includes(atlasBucket))throw Error('page');
    type+='; charset=utf-8'
   }
-  const response=new Response(data,{headers:{'Content-Type':type,'Content-Length':String(data.byteLength),'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'}});
-  await cache.put(url,response);inventory.add(url)
- }finally{clearTimeout(timer)}
+  return {data,type}
+ }finally{clearTimeout(timer);if(ctl)transfers.delete(ctl)}
+}
+async function keepMedia(cache,f,data,type){
+ const url=localURL(f);
+ if(inventory.has(url))return;
+ await cache.put(url,new Response(data,{headers:{'Content-Type':type,'Content-Length':String(data.byteLength),'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'}}));inventory.add(url)
+}
+async function putMedia(cache,path,len=0){
+ if(len&&inventory.has(localURL(path)))return;
+ const {data,type}=await downloadMedia(path,len);
+ await keepMedia(cache,path,data,type)
 }
 async function firstPack(task,cache=null){
- const abort=typeof AbortController==='function'?new AbortController():null;
- const timer=setTimeout(()=>abort?.abort(),55000);
- try{
-  const res=await fetch('./four-a.zip',{signal:abort?.signal,credentials:'omit'});
-  if(res.status!==200||res.redirected)throw Error('download');
-  const bytes=await res.arrayBuffer(),a=new Uint8Array(bytes);
-  if(a.length!==DB.packet.bytes||a[0]!==80||a[1]!==75)throw Error('pack');
-  for(const [f,n] of task){
-   if(interrupted)break;
-   const i=DB.packet.offsets[f],movie=f.endsWith('.mp4');
-   if(!Number.isSafeInteger(i)||i+n>a.length||(movie?(a[i+4]!==102||a[i+5]!==116||a[i+6]!==121||a[i+7]!==112):(a[i]!==255||a[i+1]!==216)))throw Error('file');
-   const type=movie?'video/mp4':'image/jpeg',part=bytes.slice(i,i+n);
-   if(cache){
-    const url=localURL(f);
-    if(!inventory.has(url)){
-     await cache.put(url,new Response(part,{headers:{'Content-Type':type,'Content-Length':String(n),'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'}}));
-     inventory.add(url)
-    }
-   }else if(!inTab.has(f))inTab.set(f,URL.createObjectURL(new Blob([part],{type})))
+ let done=0,pct=-1;
+ await downloadMedia('four-a.zip',DB.packet.bytes,async(a,len)=>{
+  if(len>=2&&(a[0]!==80||a[1]!==75))throw Error('pack');
+  while(done<task.length&&!interrupted){
+   const [f,n]=task[done],i=DB.packet.offsets[f],movie=f.endsWith('.mp4');
+   if(!Number.isSafeInteger(i)||i+n>a.length)throw Error('file');
+   if(i+n>len)break;
+   if(movie?(a[i+4]!==102||a[i+5]!==116||a[i+6]!==121||a[i+7]!==112):(a[i]!==255||a[i+1]!==216))throw Error('file');
+   const type=movie?'video/mp4':'image/jpeg',part=a.slice(i,i+n);
+   if(cache)await keepMedia(cache,f,part,type);
+   else if(!inTab.has(f))inTab.set(f,URL.createObjectURL(new Blob([part],{type})));
+   done++
   }
- }finally{clearTimeout(timer)}
+  let p=Math.floor(len*100/DB.packet.bytes);
+  if(p!==pct&&!interrupted){
+   pct=p;packText=`四例下载 ${p}% · 已收齐 ${done} / ${task.length} 份。${cache?'':'仅限本页。'}`;refreshButtons()
+  }
+ });
+ if(done!==task.length)throw Error('cut')
 }
 async function storeSet(k){
  if(localFile||!own(packKinds,k))return;
  if(ongoing){
-  if(ongoing===k){interrupted=true;packText='完成当前文件后停止。';refreshButtons()}
+  if(ongoing===k){interrupted=true;for(const c of transfers)c.abort();packText='正在停止。';refreshButtons()}
   return
  }
  const task=packList(k),pref=S.prefs.hq;
@@ -1354,14 +1382,15 @@ async function storeSet(k){
    canPlayInTab=await canReadMovie(inTab.get(task.find(([f])=>f.endsWith('.mp4'))[0]));
    packText=tempMessage();return
   }
-  await workerReady();const cache=await caches.open(atlasBucket);
+  await workerReady();if(interrupted){packText='已停止。';return}const cache=await caches.open(atlasBucket);
   inventory=new Set((await cache.keys()).map(r=>r.url));
   const shell=['index.html','../icon.svg','../apple.png'];
   const loadAll=k==='fixed'&&!pref&&!task.some(([f])=>inventory.has(localURL(f)));
   if(loadAll){packText='正在一次下载四例的 19 份媒体。';refreshButtons()}
   const shellTasks=shell.filter(f=>!inventory.has(localURL(f))).map(f=>putMedia(cache,f).then(()=>true,()=>false));
-  if(loadAll)try{await firstPack(task,cache)}catch(e){packText='改为逐项补存，请保持页面在前台。';refreshButtons()}
+  if(loadAll&&!interrupted)try{await firstPack(task,cache)}catch(e){if(!interrupted)packText='改为逐项补存，请保持页面在前台。';refreshButtons()}
   const saved=await Promise.all(shellTasks);
+  if(interrupted){packText='已停止。已收齐的媒体会保留。';return}
   if(saved.includes(false)&&!inventory.has(localURL('index.html')))throw Error('page');
   const todo=task.filter(([f])=>!inventory.has(localURL(f)));
   async function next(){
