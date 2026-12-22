@@ -12,7 +12,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; manifest-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>超声自习室 · 住培随身练</title>
 <meta name="description" content="1 分钟翻卡，3 分钟读图，5 分钟练考站。上一次做到哪儿，下一次就从哪儿接着练。">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple.png">
+<script>if(/^https?:$/.test(location.protocol)){const m=document.createElement('link');m.rel='manifest';m.href='./manifest.webmanifest';document.head.appendChild(m)}</script><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple.png">
 <style id="lessonStyles">:root{
  color-scheme:light;
  --bg:#f3f7f8;--panel:#fff;--ink:#183a47;--muted:#526d78;--fine:#607782;--line:#dfe9eb;
@@ -1805,7 +1805,7 @@ function newMock(ids){
  persist();go('mock')
 }
 function examView(){
- return '<div class="row mb">'+link('bedside','10 项上机核对','check','btn soft')+link('writing','练习报告','edit','btn')+'</div>'+titleBlock('给自己五分钟','可单独练一站，也可按推荐方案串练。每站提交后才进入下一站，留出复盘时间。')+
+ return '<div class="row mb">'+link('bedside','10 项上机核对','check','btn soft')+link('writing','练习报告','edit','btn')+'</div>'+imageAdvance()+titleBlock('给自己五分钟','可单独练一站，也可按推荐方案串练。每站提交后才进入下一站，留出复盘时间。')+
  (S.mock?`<div class="call flex mb">还有一轮练习待完成 · 第 ${S.mock.i+1} / ${S.mock.ids.length} 站 ${link('mock','继续','timer','btn primary small')}</div>`:'')+
  `<section class="panel examBanner"><div><strong class="kicker">全程模拟 · 净答题 40 分钟</strong><h2>4 次读图 · 3 次操作 · 1 次沟通</h2><p>从 14 份配有论文原图的模拟病史中，每类抽 1 例，再练上机操作与沟通。每小站独立计时，优先抽取少练的题。</p></div>${btn('circuit','','抽取八站','shuffle','btn primary big')}</section>
  <div class="grid2 mt"><section class="panel stack"><h3>临床思维</h3><p class="sub">下面可单抽情境题或读图题。先独立口述，再看追问，结束后逐项自评。上方八站串练只从配模拟病史的原图题中抽取四道读图题。</p>
@@ -2371,7 +2371,7 @@ function startSheet(kind){
 function paperHome(){
  let pending=paperPool('weak').length;
  let modes=[['classic','五选一','5 题 · 5 分钟','从 '+THEORY.length+' 道专项题抽取，优先练不同模块。','edit','teal'],['views','只看原图','5 题 · 5 分钟','每张图先做观察题，交卷后可回到完整病例。','focus','blue'],['mix','综合练习','10 题 · 10 分钟','5 道理论、2 道原图、1 道原理预测、2 道情境题。','shuffle','violet'],['weak','薄弱回访','5 题 · 5 分钟',pending<5?'已收集 '+pending+' / 5 道独立错题。可先到错题本逐题复习。':'抽取待巩固的理论题、实验预测或病例第一问。','review','coral']];
- return sprintBanner()+titleBlock('给自己一场小测','选一组开始。计时期间可跳题、标记和修改，交卷后再看解析。',link('exam','切换到口述考站','timer'))+
+ return imageAdvance()+sprintBanner()+titleBlock('给自己一场小测','选一组开始。计时期间可跳题、标记和修改，交卷后再看解析。',link('exam','切换到口述考站','timer'))+
  `<div class="grid2">${modes.map(([k,n,t,desc,ic,cl])=>`<section class="panel examtile"><div class="row">${bubble(ic,cl)}<div><h3>${n}</h3><small>${t}</small></div></div><p class="sub mt">${desc}</p>
  <div class="mt">${k==='weak'&&pending<5?link('review','看错题本','review','btn small'):btn('setSheet',k,'准备开始','play',k==='classic'?'btn primary':'btn soft')}</div></section>`).join('')}</div>
  ${sheetHistory()}
@@ -2727,7 +2727,7 @@ function pocketHome(){
  ${todayHero()}
  <section class="micro">${sectionTitle('有几分钟？',link('plan','复习计划','calendar','textlink'))}
  <div class="minuteGrid">${choices.map(([k,n,t,ic,col])=>`<button class="minuteTile ${col}" ${act('pocket',k)}><span class="miIcon">${icon(ic,23)}</span><span class="est"><b>${n}</b> 分钟</span><strong>${t}</strong></button>`).join('')}</div></section>
- ${sprintBanner()}
+ ${imageAdvance()}${sprintBanner()}
  <section class="panel pocketProgress">${sectionTitle('今天的进度',link('stats','学习分析','stats','textlink'))}
  <div class="mpstats">
  ${[['今日已练',did,'stats'],['到期复习',due,'due'],['待巩固',bad,'bad']].map(([t,n,k])=>`<button ${act('seeProgress',k)}><b>${n}</b><span>${t}</span></button>`).join('')}</div>
@@ -3108,6 +3108,9 @@ function progressById(){
  for(const r of S.log)if(numberFor(r.id))m.set(r.id,r.g);
  return m
 }
+function imageAdvance(){
+ return `<a class="exBanner atlasJump" href="./atlas/index.html" style="text-decoration:none;background:var(--panel);border-color:var(--line)"><div style="background:var(--mint)">${icon('play',23)}</div><span><b>影像进阶　<small>3.0</small></b><em>56 例盲读 · 62 段动态 · 29 例跨科对照</em></span>${icon('right',20)}</a>`
+}
 function sprintBanner(){
  let count=0;
  for(let i=1;i<=91;i++)if(rec.has(eid(i)))count++;
@@ -3119,7 +3122,7 @@ function sprintHome(){
  const progress=progressById();
  const keys=THEORY.slice(50,141).map(t=>progress.get(t.id)),n=keys.filter(x=>x!==undefined).length,b=keys.filter(x=>x===2).length;
  const games=[['diagnose','综合摸底','20 题 · 20 分钟','公共、专业、急救、轮转与原图。先找需要补的板块。','play','teal'],['film','原图五选一','12 题 · 12 分钟','放大辨认病灶、切面和伪像。最后再看参考依据。','focus','blue'],['extra','放射与核医学','15 题 · 15 分钟','X 线、CT、MRI 与 7 类核医学情境。以文字推理为主。','book','violet'],['full','长卷耐力练','170 题 · 170 分钟','参照 2026 辽宁考试时段自拟。题数、比例和难度均为练习设置。','timer','coral']];
- return `<div class="flow exWrap"><div class="between">${back('home','今日学习')}${link('paper','做过的试卷','review','textlink')}</div>
+ return `<div class="flow exWrap"><div class="between">${back('home','今日学习')}${link('paper','做过的试卷','review','textlink')}</div>${imageAdvance()}
  ${S.paper?'<section class="panel between"><b>一份试卷正在计时</b>'+link('paper','继续作答','timer','btn primary')+'</section>':''}
  <section class="panel exIntro"><div class="kicker">超声医学科　/　2300</div><h2>今天练哪一关？</h2>
  <p>先做综合摸底，交卷看漏题和错因。碎片时间可以只做一道题，或连答一组四问。</p>

@@ -1,0 +1,430 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<link rel="icon" href="data:,"><title>双人评阅对照 · 超声自习室</title>
+<style>:root{
+ color-scheme:light;--bg:#f3f7f7;--pane:#fff;--ink:#123944;--mid:#4e6874;--muted:#56717a;--bd:#dce7e9;--teal:#007565;--mint:#e3f5ef;--fog:#f3f7f8;--shadow:0 4px 14px rgba(25,67,79,.028);--tl:#113f46;--warm:#9b4523;--peach:#fff1e6;--r:20px;--pad:clamp(14px,3.8vw,22px);--gap:15px;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,Arial,sans-serif;font-size:16px;line-height:1.58;letter-spacing:.005em;-webkit-text-size-adjust:100%
+}
+
+.sameCase{margin:14px 0}
+.sameCase button[aria-expanded=true]{background:var(--teal);color:var(--pane)}
+.sidefilm{min-width:0;container-type:inline-size}
+.sidefilm .images{margin:10px 0}
+.crossTask{border-inline-start:3px solid var(--teal)}
+@container (min-width:650px){.sidefilm .images{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.explain .key.reject{color:var(--warm);background:var(--peach);font-weight:700;border-inline-start:3px solid currentColor;padding-inline-start:12px}
+
+.filmstrip.count4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filmstrip.count5{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:940px){.filmstrip.count4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);color:var(--ink);overflow-wrap:anywhere;scroll-padding-bottom:90px}
+body{margin:0;-webkit-tap-highlight-color:transparent}
+body.covered{overflow:hidden}
+main{display:grid;gap:var(--gap);margin:auto;width:min(100%,1116px);padding:20px max(14px,env(safe-area-inset-left)) calc(112px + env(safe-area-inset-bottom))}
+main>*,.columns>*,.flow>*,.grow,.question,.story,.slot,.viewer,video,img,.panel,.grid2>*,figure{min-width:0}
+main:focus{outline:none}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;background:none;line-height:1.34;font-weight:650;padding:8px 11px;min-height:44px;max-width:100%;border-radius:13px;transition:background-color .16s ease,transform .16s ease}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+a{color:var(--teal);text-underline-offset:4px}
+a.external{font-weight:600;font-size:.89rem;line-height:1.68}
+a.external svg{margin:0 3px -2px}
+.skip{position:fixed;left:0;top:-10rem;z-index:75;padding:12px;background:var(--pane)}
+.skip:focus{top:3px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,h2,h3{font-weight:750;line-height:1.42;text-wrap:pretty}
+h1,.lead h1{font-size:1.63rem;letter-spacing:-.03em}
+h2{font-size:1.15rem}
+h3{font-size:1.03rem}
+p{line-height:1.76}
+p+p,.panel>p,.panel>.tabs,.panel>.selectors,.panel>.panel,.panel h3,.panel>.actions,.panel>.groupgrid,.panel>.grid2,.panel>.story,.panel>.measures,.panel>.callout,.panel>.field,.panel>.rows,.panel>.track,.citation,.citation .tray,.rowcard p,.modal .actions{margin-top:12px}
+b,strong{font-weight:670}
+svg{flex-shrink:0}
+hr{border:none;border-bottom:1px solid var(--bd);margin:16px 0}
+small,.mini,.small{font-size:.8rem;color:var(--mid);font-weight:480}
+.hint,.empty{color:var(--mid);font-size:.88rem;line-height:1.72}
+.empty{padding:14px 0}
+.between,.tray,.actions,.barin,.line,.toggle,.group,.caseitem,.opline,.vline,.vhead,.confidence,.rate,.perf{display:flex;align-items:center;gap:10px}
+.between,.barin,.line,.toggle,.vline,.vhead,.opline{justify-content:space-between}
+.between{gap:6px}
+.between>button,.line>button{flex-shrink:0}
+.tray,.actions,.tabs{flex-wrap:wrap;gap:8px}
+.grow,.actions>*,.opline>select{flex:1}
+.tray>*{margin-right:5px}
+.columns,.flow,.grid2,.groupgrid,.rows,.selectors,.images,.choices{display:grid;gap:var(--gap);align-items:start;grid-template-columns:minmax(0,1fr)}
+.columns,.flow,.grid2{align-content:start}
+.rows{gap:0}
+.panel,.story,.rowcard{padding:var(--pad);background:var(--pane);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--shadow)}
+.panel .panel,.panel .rowcard,.rowcard,.modal .panel{box-shadow:none;border-radius:15px}
+.story{border-radius:16px;border-left:4px solid #6381a0}
+.story.new{border-left-color:#1ca483}
+.story p{font-size:.97rem;margin-top:5px}
+.kicker,.overline{color:var(--teal);font-size:.82rem;font-weight:680;letter-spacing:.045em}
+.pill,.lozenge{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--fog);color:var(--mid);padding:5px 9px;line-height:1.4;flex-shrink:0;font-weight:610;font-size:.78rem;vertical-align:middle;letter-spacing:.01em}
+.pill{border-radius:20px}
+.good,.lozenge.E,.key,.soft{background:var(--mint);color:var(--teal)}
+.warm,.lozenge.H,.wrong,.alert{background:var(--peach);color:var(--warm)}
+.lozenge.G{color:#75449a;background:#f2eafa}
+.lozenge.C{color:#275e9f;background:#e8f1fc}
+.center{text-align:center;justify-self:center}
+.primary,.soft,.sun{padding:12px 17px;min-height:46px;border-radius:14px;font-weight:665;font-size:.96rem}
+.primary,.tab[aria-pressed=true],.txt[aria-pressed=true]{background:var(--teal);color:var(--pane)}
+.txt{color:var(--teal);min-height:38px;padding:5px 6px;font-size:.9rem;font-weight:630;gap:4px}
+.txt[aria-pressed=true]{background:var(--mint);color:var(--teal);padding:5px 11px}
+.block{display:flex;width:100%;margin-top:14px}
+.tabs{display:flex;gap:6px}
+.tab{background:var(--fog);color:var(--mid);font-size:.85rem;min-height:40px;padding:8px 11px;border-radius:11px}
+.modes{padding:4px;border-radius:13px;background:var(--fog);gap:1px}
+.modes .tab{flex:1;padding:8px 3px}
+.actions.cards>button{justify-content:flex-start;gap:11px;padding:16px;text-align:left;background:var(--pane);color:var(--ink);border:1px solid var(--bd);border-radius:17px;box-shadow:var(--shadow)}
+.actions.cards svg{color:var(--teal)}
+.actions.cards small,.grow small{display:block;margin-top:5px;font-size:.78rem}
+.toggle{width:100%;padding:12px 0 0;border-top:1px solid var(--bd);margin-top:12px;border-radius:0;font-weight:580;font-size:.92rem}
+.toggle i{width:42px;height:25px;border-radius:20px;background:var(--bd);position:relative}
+.toggle i:after{content:"";width:19px;height:19px;background:#fff;border-radius:15px;position:absolute;left:3px;top:3px}
+.toggle[aria-pressed=true] i{background:var(--teal)}
+.toggle[aria-pressed=true] i:after{left:20px}
+button:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #3384cb;outline-offset:2px}
+input,select,textarea{border-radius:12px;border:1px solid var(--bd);padding:10px;background:var(--pane);max-width:100%;font-size:1rem;line-height:1.52;min-width:0;accent-color:var(--teal)}
+textarea{display:block;width:100%;resize:vertical;min-height:88px}
+textarea::placeholder{color:var(--muted);font-weight:430}
+.paste{min-height:116px;margin:12px 0}
+label.field{display:grid;gap:8px;color:var(--mid);font-weight:620;font-size:.86rem;margin-block:12px}
+.field textarea{font-weight:400}
+.selectors{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px}
+input[type=file]{font-size:.86rem;min-height:46px}
+input[type=checkbox]{width:19px;height:19px;flex-shrink:0;cursor:pointer;margin:0}
+.tick,.rate label.small{display:flex;align-items:center;gap:6px}
+.tick{padding:12px 0;cursor:pointer;font-size:.94rem}
+.opline,.line,.caseitem{font-size:.94rem;padding:14px 0;text-align:left;justify-content:flex-start;width:100%;border-radius:0;min-height:56px;text-decoration:none;line-height:1.55}
+.opline+.opline,.line+.line,.caseitem+.caseitem,.tick+.tick,.rate+.rate{border-top:1px solid var(--bd)}
+.opline select{min-width:121px;flex:0 0 121px}
+.caseitem small{font-weight:450}
+.line .soft{min-height:41px;padding:10px}
+.caseitem .pill{padding:4px 7px}
+.caseitem svg{color:var(--mid)}
+#bar{background:var(--pane);border-bottom:1px solid var(--bd);padding-top:env(safe-area-inset-top)}
+.barin{max-width:1116px;padding:9px max(16px,env(safe-area-inset-left));margin:auto;min-height:57px}
+.brand,.status{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;color:var(--ink);font-size:1rem}
+.brand span{font-variant-numeric:tabular-nums;font-size:.74rem;font-weight:600;color:var(--teal);background:var(--mint);padding:1px 7px;border-radius:8px}
+.status{font-size:.78rem;color:var(--mid);font-weight:510;gap:6px;padding-right:0;min-height:39px}
+.dot{width:7px;height:7px;border-radius:50%;background:#23a08a}
+.alert{padding:9px 15px;font-size:.88rem;text-align:center}
+#nav{position:fixed;bottom:0;left:0;right:0;background:var(--pane);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 30px #142f3d05;z-index:8}
+.navin{display:flex;align-items:center;padding:4px 0;margin:auto;max-width:790px}
+.navbtn{flex:1;display:flex;flex-direction:column;font-size:.75rem;color:var(--mid);font-weight:560;gap:4px;min-height:56px;padding:6px 4px}
+.navbtn[aria-current=page]{font-weight:700;color:var(--teal)}
+.navbtn[aria-current=page] svg{background:var(--mint);box-sizing:content-box;padding:3px 15px;margin:-3px 0;border-radius:18px}
+.lead{margin:2px 3px 0}
+.hero{padding:23px 22px;position:relative;isolation:isolate;background:linear-gradient(117deg,#0f3f48 5%,#07544f 65%,#006c59);color:#fff;border-radius:23px;overflow:hidden;box-shadow:0 7px 15px #03505413}
+.motif{pointer-events:none;position:absolute;top:0;right:1%;width:42%;max-width:223px;height:100%;z-index:-1}
+.overline{color:#bcebdd;font-size:.82rem;line-height:1.5}
+.hero h2{font-size:1.58rem;letter-spacing:-.03em;font-weight:715;margin:9px 0 3px}
+.hero .sub{color:#e5faf4;font-weight:480;font-size:.92rem;font-variant-numeric:tabular-nums}
+.sun{margin-top:21px;color:#163943;background:#ffdb8d;gap:12px}
+.groupgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.group{text-align:left;justify-content:flex-start;gap:9px;padding:14px 11px;border:1px solid var(--bd);font-size:.94rem;background:var(--pane)}
+.group[aria-pressed=true],.choice[aria-pressed=true]{background:var(--mint);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.group .lozenge{padding:9px;border-radius:13px}
+.formats .tab{flex-grow:1;padding:8px 6px}
+.track{height:7px;border-radius:8px;background:var(--bd);overflow:hidden}
+.track i{display:block;height:100%;background:#0c9280;border-radius:inherit}
+.measures{display:flex;align-items:flex-start;gap:12px;text-align:center;background:var(--fog);border-radius:16px;padding:13px 8px}
+.measures>div{flex:1;display:grid;gap:2px}
+.measures b,.score{font-size:1.62rem;line-height:1.4;color:var(--teal);font-variant-numeric:tabular-nums;font-weight:730}
+.measures small{font-size:.76rem}
+.score{margin:10px 0 4px}
+.score small{font-weight:590;font-size:1.1rem;margin-right:8px}
+.perf{font-size:.85rem;margin:13px 0}
+.perf span{min-width:6.2em}.perf .track{flex:1}
+.perf small{min-width:7em;text-align:right}
+
+.casehead{position:sticky;top:0;z-index:5;background:var(--bg);padding:7px 0;margin:-12px 0 -5px;border-bottom:1px solid var(--bd);font-size:.95rem}
+.casehead .txt{padding:8px 4px}
+.time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--teal);border-radius:12px;background:var(--mint);padding:6px 11px;font-size:.94rem}
+.urgent{color:#ffe391;background:#963316}
+.question h1{font-size:1.13rem;margin:10px 0;line-height:1.65}
+.confidence{margin-top:17px;gap:7px;flex-wrap:wrap}
+.confidence b{font-size:.85rem;margin-right:auto}
+.choice{font-size:.98rem;line-height:1.62;text-align:left;justify-content:flex-start;padding:11px 13px;gap:12px;border:1px solid var(--bd);font-weight:490}
+.choice i{display:inline-grid;place-items:center;flex:0 0 27px;height:27px;font-style:normal;border-radius:50%;background:var(--fog);font-weight:710;color:var(--mid);font-size:.92rem}
+.choice[aria-pressed=true] i{background:var(--teal);color:var(--pane)}
+.choices{gap:10px;margin:14px 0}
+details{background:var(--pane);border-radius:14px;border:1px solid var(--bd);overflow:hidden}
+details>summary{padding:13px 15px;cursor:pointer;color:var(--teal);font-size:.93rem;font-weight:640}
+.pad{padding:2px 15px 16px}
+.panel details,.modal details{margin-top:14px}
+details details{margin:10px 0}
+.pad>.images,.pad>p{margin-top:10px}
+.callout,.memo,.key,.wrong{padding:12px 14px;line-height:1.65;font-size:.94rem;border-radius:12px}
+.key{font-weight:660}
+.callout{background:var(--mint)}
+.memo{background:var(--fog);white-space:pre-wrap;margin-top:12px}
+.explain p{font-size:.95rem}
+.solutions{margin:10px 0;list-style:none;padding:0;font-size:.91rem}
+.solutions li{padding:7px 10px;border-radius:8px}
+.viewer{position:relative;background:#081b24;border-radius:16px;overflow:hidden;color:#fff;margin:0;line-height:1.4;isolation:isolate}
+.vhead,.vtools{padding:10px 13px;font-size:.84rem}
+.vhead{background:#112d38;min-height:48px}
+.vhead b{font-weight:580}
+.viewer button{color:#edf9fb;min-height:39px;font-size:.82rem;padding:6px 9px;border-radius:9px;background:#263f4a;font-weight:600;flex-shrink:0;line-height:1.3}
+.vhead .expand{min-height:32px;padding:4px 9px;background:#264451}
+.vline,.zoomtools{gap:6px;flex-wrap:wrap}
+.vtools{background:#102b35;color:#c4dce2;font-variant-numeric:tabular-nums}
+.vdesc,.played,.dim{font-size:.77rem;color:#c3d6dd}
+.switch,.speed,.extra{margin-top:9px}
+.vtools .watch,.viewer [aria-pressed=true]{background:#bff4df;color:#103a3f}
+.vtools .watch{flex:1;min-width:85px}
+.viewer .step{padding:6px 10px}
+.vtools .quality,.vtools .magnify{color:#c1f3e4;font-size:.8rem;min-height:34px;padding:4px 9px}
+.fno{min-width:44px;text-align:center;font-size:.8rem}
+.viewbody{position:relative;width:100%;max-width:none}
+.viewbody video,.viewbody img{display:block;width:100%;height:auto;max-width:none;background:#02080d}
+.viewbody video{max-height:65vh;object-fit:contain}
+.frames{position:relative;overflow:hidden;background:#000}
+.samp{position:absolute;left:0;top:0;pointer-events:none;display:block}
+.speed{gap:4px}
+.speed button{flex:auto;padding:6px 3px;min-width:36px;white-space:nowrap;font-size:.78rem}
+.speed button:first-child{min-width:49px}
+.me{color:#ffdb8d;padding:10px 14px;font-size:.84rem}
+.scrollpic{overflow:auto;max-height:70vh;overscroll-behavior:contain;background:#000}
+.zoomtools{display:none}
+#full .zoomtools{display:flex;align-items:center;justify-content:center;padding:9px;background:#15323b}
+#full .zoomtools small{color:#d7e9ed}
+#full .scrollpic{max-height:58vh}
+#full .viewbody video{max-height:none}
+#full .expand{visibility:hidden}
+#full .magnify{display:none}
+#full .viewer{border-radius:10px}
+.rate{padding:10px 0;gap:6px}
+.rate label:first-child{font-size:.89rem;flex:1}
+.rate input.points{width:63px;font-size:1rem;padding:6px;text-align:center;font-variant-numeric:tabular-nums}
+.rate .points[aria-invalid=true]{border-color:var(--warm);background:var(--peach)}
+.rate span{font-size:.8rem;min-width:26px}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-spacing:0;min-width:100%;white-space:nowrap;font-size:.84rem;text-align:right;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--bd);padding:9px}
+th{color:var(--mid);background:var(--fog)}
+#shade{position:fixed;inset:0;z-index:55;background:#06253094;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center}
+.modal{max-width:596px;width:100%;max-height:100%;overflow:auto;background:var(--pane);padding:0 18px 20px;border-radius:22px;overscroll-behavior:contain;outline:0}
+.modal.wide{max-width:880px;padding:0 12px 14px}
+.modalhead{display:flex;justify-content:flex-end;background:var(--pane);position:sticky;top:0;padding:5px 0;z-index:5}
+.modal h2,.modal h3,.modal>.hint{margin:8px 0}
+#toast{position:fixed;z-index:99;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));min-width:200px;max-width:90%;width:max-content;transform:translate(-50%,7px);opacity:0;pointer-events:none;transition:.15s ease;padding:12px 16px;border-radius:13px;text-align:center;background:#103846;color:#fff;font-size:.92rem;box-shadow:0 4px 18px #09273124}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:740px){
+ :root{--gap:20px}
+ .columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid2,.rows.split{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .rows.split>.caseitem{border-top:1px solid var(--bd)}
+ .columns.active{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}
+ .active .question{position:sticky;top:63px}
+ .hero{padding:28px 26px}
+ .hero h2{font-size:1.95rem}
+ .navbtn{flex-direction:row;gap:7px;font-size:.95rem}
+ .navbtn[aria-current=page] svg{padding:6px;margin:0}
+ .navbtn[aria-current=page]{background:var(--mint)}
+ .navin{padding:8px}
+ .casehead{padding:10px 6px}
+ .barin{padding-block:13px}
+ main{padding-top:24px}
+ .rows.split>.caseitem:nth-child(-n+2){border-top:none}
+}
+@media (max-width:739px){
+ main{max-width:630px}
+ .lead h1,.lead{font-size:1.53rem}
+ .callout,.story,.panel{border-radius:17px}
+ .panel>.between>h2{font-size:1.08rem}
+ .panel .panel{padding:13px}
+ .formats .tab{font-size:.79rem;min-height:39px}
+ .selectors{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:5px}
+ .selectors select{padding:8px 3px;font-size:.83rem;min-height:43px}
+ .group{font-size:.9rem;gap:8px;padding:12px 9px}
+ .group .lozenge{padding:7px}
+ .group small{font-size:.74rem}
+ .images{gap:11px}
+ .question h1{font-size:1.1rem}
+ .hero{padding:21px 19px}
+ #shade:has(.wide){padding-inline:4px}
+ .modal.wide{padding-inline:7px}
+ .pad{padding-inline:10px}
+}
+@media (max-width:365px){
+ main{padding-inline:10px}
+ .formats .tab{font-size:.76rem;padding-inline:4px}
+ .group{padding:10px 6px;gap:7px}
+ .group .lozenge{padding:5px}
+ .group b,.status,.tab{font-size:.78rem}
+ .hero{padding-left:15px}
+ .motif{width:37%;right:1%}
+ .vtools,.vhead{padding:8px}
+ .viewer button{font-size:.75rem}
+ .confidence{gap:5px}
+ .confidence .tab{padding:7px}
+ .hero h2{font-size:1.38rem}
+ .caseitem{gap:6px}
+ .rate{flex-wrap:wrap}
+ .actions.cards>button{padding:11px;gap:8px}
+ .actions.cards svg{width:18px}
+ .modes .tab{letter-spacing:0}
+ .viewbody video{min-height:145px}
+}
+@media (prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#0e1c22;--pane:#162930;--ink:#e0eeef;--mid:#b6cbd2;--muted:#a2bbc4;--bd:#30464d;--teal:#81ddc5;--mint:#1c413d;--fog:#20353e;--warm:#ffd4ad;--peach:#502f24}
+ .toggle i::after{background:#eee}
+ .lozenge.G{background:#3b314d;color:#e1c3ff}
+ .lozenge.C{background:#1a3c58;color:#b6d9ff}
+ .track i{background:#7be3c5}
+}
+@media (hover:hover){button:not([disabled]):hover{filter:brightness(.96)}.caseitem:hover{background:var(--fog)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.trace{min-width:0}
+.trace h3{margin:12px 0;font-size:1rem;line-height:1.54}
+.filmstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:7px;margin:12px 0}
+.cue{display:block;border:2px solid var(--bd);padding:0;overflow:hidden;border-radius:10px;line-height:1.45;background:var(--fog);min-width:0;align-self:stretch;font-size:.78rem}
+.cue>span:last-child{display:block;padding:5px 3px}
+.thumb{display:flex;height:56px;background:#07151c;justify-content:center;align-items:center}
+.thumbStill{width:100%;height:100%;object-fit:contain}
+.thumbFrame{display:block;position:relative;width:100%;overflow:hidden}
+.thumbFrame img{position:absolute;max-width:none}
+.cue[aria-pressed=true]{background:var(--mint);color:var(--teal);border-color:var(--teal)}
+.cueinfo{font-size:.93rem;margin-bottom:7px;scroll-margin-top:78px}
+.cuestage .viewer{margin:0 0 10px}
+.cuestage .speed button{min-width:34px;padding:6px 3px;font-size:.75rem;white-space:nowrap}
+@media(max-width:375px){
+ .trace{padding:12px}
+ .filmstrip{grid-template-columns:repeat(auto-fit,minmax(77px,1fr));gap:5px}
+ .cuestage .vtools{padding:7px}
+ .cuestage .switch{gap:4px}
+ .cuestage .watch,.cuestage .step{padding:6px 4px}
+ .cuestage .speed{gap:3px}
+}
+
+main{max-width:1040px;margin:auto;padding:18px var(--pad) 56px}
+header.headR{background:var(--tl);border-radius:20px;padding:22px;color:white;margin:0 0 16px}header.headR h1{font-size:1.5rem;color:inherit;margin:5px 0}header.headR p,header.headR a{color:inherit}
+footer{margin:14px 0;color:var(--mid)}
+#inputs,.sideR{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#inputs>*{min-width:0} .sideR{margin:12px 0}.sideR>div{border-radius:14px;padding:12px;background:var(--fog);overflow-wrap:anywhere}
+textarea{min-height:85px}#content article>details{margin-top:10px}#content article>p,#content article>details>p{overflow-wrap:anywhere}
+#content article .revLead{font-weight:650}.hold{color:var(--warm)}.opp{color:var(--teal)}
+#msg{color:var(--warm);min-height:1.5em}#out{margin:14px 0}.readBox>p,.entrymsg{font-size:.92rem}
+@media(max-width:620px){#inputs,.sideR{grid-template-columns:minmax(0,1fr)}}
+@media print{header.headR{color:black}#inputs,button,.navhere,.actions,#msg{display:none}article{break-inside:avoid}body,.panel,.sideR>div{background:#fff;color:#111}}
+</style></head><body>
+<main><header class="headR"><small>超声自习室　/　影像进阶 3.0　/　带教</small><h1>核对两份评阅意见</h1><p>把判读差异、证据缺口和未完成项逐例找出来。</p></header>
+<section class="panel">
+<b>先独立选答，最后再汇总</b>
+<p>两位带教各自在自己的设备上进入「选例评阅」，按相同编号独立完成三问，核对原文和六项检查后导出「评阅与疑点」。确认意见中不含身份或患者信息，再在这里对照。</p>
+<p class="hint">文件只在当前页面内存处理。刷新或清空后需重新选择。只接受 3.0 评阅文件，不读取学习备份。同一进度的两次导出不能互作两份独立意见。不同进度也不能证明来自不同专家。</p>
+<p class="navhere"><a href="./index.html#assess" target="_blank" rel="noopener">打开选例评阅 ↗</a></p></section>
+<div id="inputs"></div><div id="msg" role="status"></div>
+<div class="actions"><button class="primary" id="pair">生成对照</button><button class="soft" id="clear">清空</button></div>
+<section id="out" hidden><div class="panel flow" id="brief"></div>
+<div id="content" class="flow"></div></section>
+<footer>比较结果仅供讨论，不会更改题库和学员成绩。若要把某题用于正式教学，请按所在机构流程确认审题资质、结论及修订版本。</footer>
+</main><script>
+const catalogue={"H01":{"title":"术中低血压与动态左室流出道梗阻","doi":"10.1155/cria/4363408","leads":["前叶相对室间隔如何运动？","哪种机制最吻合？","若声束可能同时截到反流束，如何避免把反流峰速用于计算流出道压差？"],"options":[["收缩期向室间隔靠近，流出道变窄","收缩期向左房翻转，瓣尖脱入左房","舒张期向室间隔穹隆，瓣口开放受限","收缩期远离室间隔，流出道逐渐增宽","舒张末期接近室间隔，收缩期复位"],["收缩期前向运动致动态梗阻与对合不良","固定性主动脉瓣狭窄合并瓣下肥厚","后叶腱索断裂导致偏心二尖瓣反流","主动脉瓣下固定性纤维膜导致梗阻","收缩期双叶脱垂导致二尖瓣前向反流"],["彩色定位，脉冲波逐段找加速起点再对准连续波","选择收缩期最高速度的完整包络作为流出道峰速","将连续波取样点移到瓣下，排除声束远段信号","优先选择收缩最早开始且延续时间最长的射流","取两条包络的速度之差代入简化伯努利公式"]],"avoid":[false,false,false]},"H02":{"title":"妊娠合并二尖瓣狭窄的压差解读","doi":"10.1186/s12884-026-09013-4","leads":["哪组形态更支持风湿性改变？","用简化伯努利公式估计前后峰值压差，最接近哪组？","若要判断干预效果，哪种比较最充分？"],"options":[["瓣叶增厚、瓣尖开放受限并有交界融合","瓣环后部钙化突出，交界和瓣尖活动尚可","瓣体冗长，收缩期向左房过度移位","瓣尖向心尖牵拉并伴左室局部室壁变薄","瓣下单一乳头肌为各腱索共同附着点"],["31 与 9 mmHg","17 与 3.8 mmHg","11 与 6 mmHg","7.8 与 2.3 mmHg","31 与 3.8 mmHg"],["结合瓣口面积、平均压差、心率流量条件与反流","比较两次心尖窗峰速，以峰值降幅代表瓣口增幅","依据术前与术后即刻压力减半时间推算改善幅度","采用干预前后左房容积指数评价即刻开放效果","用跨瓣峰值压差取代平均压差，按孕周修正"]],"avoid":[false,false,false]},"H03":{"title":"冠脉介入后急性反流","doi":"10.3389/fcvm.2026.1806987","leads":["造成异常射流的时间和路径是哪组？","哪项因果表述最符合本例证据？","若左室尚未明显扩大，能否据此否定急性重度反流？"],"options":[["舒张期从主动脉回流至左室流出道","收缩期从左室流出道高速进入主动脉","舒张期由左房经二尖瓣进入左室","收缩期从左室反向进入左心房","收缩期从左室流出道穿过室间隔"],["出现急性主动脉瓣反流，应优先考虑介入性损伤","瓣叶活动影提示感染，优先按感染性穿孔解释","主动脉根部慢性扩张导致瓣环性反流","冠脉缺血致乳头肌损伤，首先考虑二尖瓣反流","机械性左室流出道梗阻造成主动脉瓣前高速血流"],["不能，急性容量负荷出现时左室可尚未来得及扩大","可以，重度反流出现前通常已有左室舒张径增大","可以，正常左室尺寸比反流束起源更能提示程度","不能，原因是急性反流仅影响右室前负荷","可以，若同时射血分数保留即可按轻度反流解释"]],"avoid":[false,false,false]},"H04":{"title":"右室内高压腔和低压腔","doi":"10.3389/fcvm.2022.937758","leads":["应如何定位主要梗阻层次？","这一束血流的峰值压差最接近多少，指向何处？","此时若由三尖瓣反流估出近端右室收缩压，能否直接当作肺动脉收缩压？"],"options":[["沿右室腔向肺动脉瓣追踪肌束及局部加速","把最高流速的连续波包络定位为瓣口狭窄","以肺动脉瓣环大小估计全部右室内压力梯度","用三尖瓣反流方向代替右室内前向血流定位","将混叠范围最大的切面作为梗阻最窄平面"],["44 mmHg，右室内肌束水平","44 mmHg，肺动脉瓣瓣口水平","11 mmHg，右室内肌束水平","44 mmHg，右室与右房之间","13 mmHg，肺动脉瓣上水平"],["不能，右室近端到肺动脉之间已有明显压降","可以，肺动脉瓣本身没有狭窄即满足前提","不能，需要在近端右室压力上再加肌束压差","可以，三尖瓣反流反映梗阻以远的收缩压","可以，只要下腔静脉估测的右房压足够准确"]],"avoid":[false,false,false]},"H05":{"title":"发绀患儿的主动脉骑跨","doi":"10.5811/cpcem.2022.8.56297","leads":["哪组发现最值得在正式心超中确认？","若考虑法洛四联症，最需补齐的解剖证据是什么？","为什么同样解剖名称的患儿发绀程度不同？"],"options":[["室缺、主动脉骑跨及右室压力负荷增加","房间隔缺损伴主动脉偏移及右室容量负荷增加","室缺伴主动脉瓣脱垂及左室容量负荷增加","房室间隔缺损与共同房室瓣反流","大动脉转位伴完整室间隔和肺动脉扩张"],["右室流出道、肺动脉瓣和分支的梗阻程度","主动脉弓的走向、头臂分支及峡部直径","冠脉开口位置及跨越流出道的异常走行","肺静脉回流路径、房间交通及左房容积","室缺边缘与三尖瓣隔叶的附着位置关系"],["流出道梗阻和两侧阻力共同影响分流与肺血流","主动脉骑跨比例可直接换算右向左的分流量","室间隔缺损越大，右向左的分流比例越固定","右室壁厚与动脉血氧饱和度呈固定的反比关系","右室内径越小，进入体循环的去氧血就越少"]],"avoid":[false,false,false]},"H06":{"title":"二尖瓣活动性附着物","doi":"10.1186/s13089-022-00294-2","leads":["原片最符合哪一附着位置？","哪种组合判断最有依据？","当下一位高疑患者首次经胸心超阴性且声窗较差，怎样处理？"],"options":[["二尖瓣前叶心房面","二尖瓣前叶心室面","二尖瓣后叶心室面","主动脉瓣无冠瓣心室面","二尖瓣后叶心房面"],["自体瓣感染性心内膜炎并明显二尖瓣反流","退行性瓣膜脱垂并发非感染性腱索断裂","左房自发显影伴二尖瓣口血栓嵌顿","非细菌性血栓性心内膜炎合并无关菌血症","主动脉瓣赘生物嵌入左室流出道并导致反流"],["及时沟通，评估经食管检查及适时复查的必要性","将首次阴性作为排除依据，疗程结束后复查","优先以瓣膜反流是否加重决定有无感染","在多次血培养都转阴后再考虑经食管检查","以胸部平扫 CT 代替经食管超声排查小赘生物"]],"avoid":[false,false,false]},"H07":{"title":"心包缩窄与限制性充盈","doi":"10.3389/fcvm.2023.1208376","leads":["单靠这一小段运动，下一步最有价值的验证是？","这些证据更支持哪种生理状态？","为何不能单按心包厚度决定有无缩窄？"],"options":[["记录呼吸与间隔运动，补充流入和组织多普勒","固定吸气末测室间隔厚度并计算左室心肌质量","屏气记录三个心动周期，按平均射血分数分型","单独记录静息心率，并比较左右心房的容积","用任意心动周期的心包间距估计双室充盈压"],["缩窄性心包炎所致的充盈受限","原发限制性心肌病导致充盈受限","孤立左室松弛减退伴充盈压正常","单纯容量负荷增多伴右室扩张","重度二尖瓣狭窄伴继发肺高压"],["解剖厚度与舒张期充盈受限并非始终一致","有心包积液时心包厚度可直接代表约束力","正常厚度可以排除功能性约束和心包粘连","有钙化即可推断当前呼吸时相的压差","心包增厚会随心率同步改变而不具测量价值"]],"avoid":[false,false,false]},"H08":{"title":"应激性心肌病的非典型节段","doi":"10.1155/crog/3203364","leads":["哪一部分是本组室壁运动异常的重点？","哪项解释更贴近作者判断？","两次 LVEF 的绝对变化应怎样报告？"],"options":[["左室中段多节段运动显著减弱","心尖及其邻近节段呈典型球囊样扩张","下壁基底段单个节段收缩减弱","左室各壁基底段呈环形收缩减弱","左室整体均匀减弱而无节段差异"],["中段收缩受累型应激性心肌病","典型心尖型应激性心肌病","固定冠脉狭窄所致单支供血区梗死","以弥漫减弱为主的围产期心肌病","肺栓塞引起的急性右心压力负荷"],["增加 11 个百分点，提示改善，尚不足以认定恢复正常","相对提高 11%，已达到正常收缩功能范围","提高约 29 个百分点，支持单支冠脉病变改善","提高约 22 个百分点，提示完全可逆的心肌损伤","提高 11 个百分点，由此可以排除其他心肌病"]],"avoid":[false,false,false]},"H09":{"title":"壁厚、磁共振与骨显像的证据链","doi":"10.1155/cric/1496640","leads":["只凭这组超声图像，最合理的初步描述是？","核医学断层图优先解决哪项问题？","拟走 ATTR 心肌病无创诊断路径，最应先核实哪组检查？"],"options":[["左室壁向心性增厚，二尖瓣叶也显厚","室间隔非对称增厚，侧后壁明显变薄","左室腔球形增大，室壁普遍变薄","二尖瓣腱索断裂伴左房内游离瓣叶","心尖局限性肥厚，其余节段厚度正常"],["摄取位于心肌，还是心腔血池或重叠骨结构","用心肌摄取的强度直接进行 TTR 基因分型","明确有无单克隆免疫球蛋白及其轻链类型","由摄取分布区分野生型与遗传型 ATTR","按断层显影范围计算心肌细胞外容积分数"],["血清游离轻链测定及血清、尿液免疫固定电泳","血清蛋白电泳、尿总蛋白和血清免疫球蛋白","血清游离轻链、血清免疫固定及 TTR 测序","血尿免疫固定电泳、血常规及肝肾功能","TTR 基因检测、骨髓涂片与心肌损伤标志物"]],"avoid":[false,false,false]},"H10":{"title":"静脉压改变后的房水平分流","doi":"10.1186/s40981-024-00735-y","leads":["在判定分流方向前，最关键的一步是什么？","最合适的机制解释是什么？","当患者合并低氧时，哪项信息需要尽快告知团队？"],"options":[["识别双房、间隔交通口、彩色标尺及射流起点","按房间隔处面积较大的颜色确定供血心房","根据下腔静脉入右房的流向直接外推跨隔方向","按缺口的最大直径判断分流是否从左向右","比较双房收缩末期面积，将较大一侧视为高压侧"],["右房压力增高，原本不显著的房间交通发生右向左分流","左房压力上升使原有交通发生持续右向左分流","静脉回流增多使左房压力下降并导致左向右分流","房颤消融后始终存在固定方向分流，与当前负荷无关","本次主动脉瘤破裂直接形成左房至右房的新通道"],["存在右向左分流，可让部分静脉血绕过肺循环","右向左分流提示肺血流增加，可解释肺水肿为唯一病因","房间分流双向等量，可排除循环因素对血氧的影响","右向左分流提示左房负荷过高，可按肺静脉淤血解释","房间隔交通较小，静脉回流改变不会影响氧合"]],"avoid":[false,false,false]},"H11":{"title":"房间隔封堵器两侧的附着物","doi":"10.3389/fcvm.2022.987538","leads":["面对封堵器旁活动性结构，最有价值的补充观察是什么？","与经胸单一发现相比，新证据如何改变推理？","如何区分原文使用的“赘生物样”外观和最终定性？"],"options":[["沿封堵器双侧追踪附着点、活动范围及残余分流情况","测量两侧盘面直径，并以左房面直径估计团块总量","追踪右房内静脉瓣，按与装置的最近距离判断性质","只在经胸所见侧测量，以彩色无分流排除对侧病变","比较三维增益下的表面亮度，区分血栓与感染组织"],["两侧均有潜在栓子来源，需分别评估体、肺循环","两面附着提示仍有残余分流，所有栓子均起自右房","左房团块直接进入肺动脉，右房团块进入主动脉","封堵器两侧均有附着物，可以确定是感染性栓塞","除非发现房间残余分流，否则装置两面均与栓塞无关"],["先描述活动性附着物，再结合感染证据与取材结果","将三维图上的不规则表面直接写作细菌性赘生物","以两侧团块大小近似作为同一种肿瘤的确诊依据","用是否合并肺动脉充盈缺损来判定附着物有无感染","以残余分流的速度作为鉴别附着物病理类型的依据"]],"avoid":[false,false,false]},"H12":{"title":"风湿性二尖瓣病变上的团块","doi":"10.1002/ccr3.72082","leads":["哪项描述既具体又保留必要的鉴别？","结合感染评估与治疗后短期复查，哪种解释最符合这一团块的变化？","哪项措辞能避免过度确定？"],"options":[["增厚的二尖瓣尖旁见团块，需鉴别血栓与赘生物","左房顶壁低回声团块，需鉴别黏液瘤与血栓","瓣环后缘固定钙化灶，需鉴别干酪样坏死与脓肿","主动脉瓣室侧独立活动影，需鉴别赘生物与瓣膜丝","左室乳头肌顶端摆动回声，需鉴别断裂与肥厚"],["病变瓣叶上的附着血栓","瓣叶乳头状弹力纤维瘤","瓣环干酪样钙化","风湿性瓣尖固定性纤维增厚","二尖瓣瓣环周围慢性脓肿"],["倾向血栓，需结合用药史、感染证据和复查变化","两次培养均阴性，已可排除感染性心内膜炎","颅脑影像提示栓塞，因此团块应定为感染性赘生物","复查团块明显缩小，已达到病理确诊血栓的标准","伴风湿性瓣膜增厚，提示团块是稳定的慢性瘢痕"]],"avoid":[false,false,false]},"H13":{"title":"跨卵圆孔的活动性血栓","doi":"10.1186/s12947-022-00298-x","leads":["最需要在两个正交切面共同确认什么？","新增的直接危险是什么？","下列哪项不能从这些图片直接推出？"],"options":[["同一条活动结构是否跨越房间隔并进入双房","活动条索是否仅限于下腔静脉入口的静脉瓣","条索是否固定起自左心耳口并沿左房壁延伸","条索是否附着于冠状静脉窦口并局限于右房","条索是否连续至二尖瓣腱索而不进入右房"],["反常栓塞进入体循环","形成单纯左向右容量分流","冠状静脉窦回流受阻","肺静脉口被原位血栓闭塞","急性主动脉瓣反流加重"],["已证实脑动脉栓塞且已明确其来源","两侧肺动脉均存在栓塞相关充盈缺损","存在活动性血栓进入左心房的证据","目前需要高度关注体循环栓塞风险","活动结构与卵圆孔通道有空间连续性"]],"avoid":[false,false,true]},"H14":{"title":"外伤后室间隔分流的压差与分流量","doi":"10.1186/s12245-024-00805-z","leads":["两组正交切面最支持哪一项？","忽略近端速度，两个数值各自代表什么？","封堵后仍有细小高速束，怎样评价是否仍有大量分流？"],"options":[["室间隔中断，同处见跨隔血流","右室小梁间隙内局部血流混叠","主动脉窦壁破裂并向右房分流","左室流出道梗阻伴后向反流束","右室游离壁缺损与心包腔相通"],["峰值压差约 71 mmHg，1.93 为肺体血流量比","平均压差约 71 mmHg，1.93 为体肺血流量比","峰值压差约 18 mmHg，1.93 为肺体血流量比","峰值压差约 71 mmHg，1.93 为右左室压力比","平均压差约 17 mmHg，1.93 为分流量与心率之比"],["核对残余通道、心腔负荷及必要的流量评估","按高速束峰值与术前的比值推算残余分流量","用残余束在单个切面的显示长度估算分流量","将术前导管肺体血流量比沿用于术后评估","以最大压差升高判断残余分流量同步增加"]],"avoid":[false,false,false]},"G01":{"title":"看见宫内胎芽后，附件还要扫吗","doi":"10.5811/cpcem.2020.2.45933","leads":["最值得警惕的组合是什么？","哪项解释最符合全部证据？","如果只在附件看到环状周边血流，尚无明确孕囊内容物，如何避免误诊？"],"options":[["宫内妊娠伴左侧附件另见独立的妊娠样结构","宫腔内分隔两侧各见一枚可见胎心的胎芽","宫内孕囊伴左侧卵巢黄体内单纯母体搏动","宫腔内假孕囊合并单一左侧附件妊娠","左附件两个独立孕囊，上段宫腔内仅见积液"],["宫内外复合妊娠，警惕异位处破裂","单纯宫内双胎伴左侧卵巢黄体出血","孤立左侧输卵管妊娠伴宫腔内假孕囊","宫内妊娠合并带蒂浆膜下肌瘤变性","左侧附件妊娠合并另一侧卵巢血肿"],["核对肿块与卵巢的关系、内部结构及有无腹腔积血","用环周血流的阻力指数给出黄体或异位的界值","以血流环是否闭合区分孕囊与出血性黄体","依据宫内是否已有胎心判断附件是否需要复查","用附件肿块最大径代替与卵巢分界的动态观察"]],"avoid":[false,false,false]},"G02":{"title":"瘢痕处的低位妊娠","doi":"10.5811/cpcem.2019.10.43988","leads":["最需要进一步确认的定位组合是？","结合下段前壁关系，优先提示哪种情况？","若仍需区分正在流产的低位孕囊，应如何表述？"],"options":[["上段宫腔及宫颈管空虚，孕囊位于下段前壁","孕囊完全位于内口以下并使宫颈管膨大","孕囊游离在宫腔内，下缘位于宫底与内口中点","上段宫腔内偏心孕囊，外侧肌层局部变薄","孕囊位于下段后壁，与前壁瘢痕间有完整内膜"],["剖宫产瘢痕部位异位妊娠","完全位于宫颈管内的异位妊娠","输卵管间质部妊娠","流产中的游离孕囊","宫底角部偏心的宫内着床"],["记录瘢痕、内口、膀胱界面及血供，及时转诊","依据停经时间与孕囊直径不符直接报告难免流产","只要孕囊下缘接近内口，即归为宫颈管内妊娠","以前壁剩余肌层单个测值决定是否存在瘢痕着床","有阴道出血时将低位孕囊先归为流产组织再随访"]],"avoid":[false,false,false]},"G03":{"title":"偏心宫内着床与间质部妊娠","doi":"10.1007/s40477-022-00668-1","leads":["判断是否位于宫腔内，优先看哪一项？","原文优先支持哪种定位？","若下一例完全看不清囊与内膜关系，该如何报告？"],"options":[["内膜能否包绕孕囊，是否位于内膜腔内","外侧最薄肌层是否低于预设的单一毫米界值","孕囊中心距宫底外缘的最大直线距离","卵黄囊是否偏向孕囊靠近宫底的外侧缘","一侧黄体与孕囊是否出现在宫底同一侧"],["偏在宫腔角部但仍在内膜腔内着床","位于宫腔外的输卵管间质部着床","非交通性残角子宫内着床","完全位于肌层内且不通宫腔的妊娠","子宫浆膜面继发的腹腔内着床"],["描述部位、肌层和疑点，复核多平面解剖关系","按肌层最薄处测值直接命名为间质部妊娠","将单侧宫底附近的孕囊统一命名为宫角妊娠","凭孕囊内胎心搏动确认孕囊完全处于宫腔内","未显示间质线时即可按正常宫内着床随访"]],"avoid":[false,false,false]},"G04":{"title":"低位孕囊与宫颈管内组织","doi":"10.1002/ajum.12337","leads":["最值得分开记录哪些结构？","术前最重要的补充提醒是什么？","如果只给当前一张低位孕囊图，最需要避免哪个结论？"],"options":[["内口上方孕囊、宫腔上部内容及宫颈管内组织","宫颈后唇肌层、子宫直肠陷凹及双侧卵巢","内口下方的独立孕囊、下段肌瘤及胎盘边缘","上段与下段两个完整孕囊及中间分隔的厚度","前壁瘢痕、膀胱壁内孕囊及宫底部游离积血"],["管内组织仍可能附着且有血供，需警惕出血","上方囊能滑动，说明管内组织也已完全剥离","妊娠已失败，血流仅代表无临床意义的反应","管内组织存在血供，提示仍是正常存活的宫内孕","滑动征不一致可直接判断为两个同时存在的孕囊"],["仅凭位置低就确诊为宫颈异位妊娠","把低位着床和流产过程列入鉴别诊断","注明尚不清楚孕囊与宫颈内口的关系","建议复核局部血供及组织附着的部位","结合病情和序贯检查再判断妊娠活性"]],"avoid":[false,false,true]},"G05":{"title":"多胎早孕如何避免重复计数","doi":"10.24908/pocus.v8i2.16562","leads":["按作者连续扫查记录，最符合的独立孕囊数是多少？","完整的早孕多胎报告还需要什么？","若相邻两个孕囊在同一画面重叠，怎样复核？"],"options":[["4 个","2 个","3 个","5 个","6 个"],["逐胎定位编号，记录活性、孕周及绒毛膜羊膜性","按最大胎芽定统一孕周并仅保留最清楚的胎心","按孕囊大小排序并在下次检查时重新分配编号","以当次胎心频率作为各胎后续随访的识别依据","根据孕囊总数直接推算各胎羊膜性而不核对分隔"],["连续扇扫加正交切面，按标志绘位置图","选同帧所见最多的孕囊数作为最终总数","在相邻切面逐个累加所有出现的囊性结构","只按每次检测到的不同心率数目判断胎数","比较两处孕囊平均径，相同则作为同一个计数"]],"avoid":[false,false,false]},"G06":{"title":"宫颈内口旁反复出现的血流","doi":"10.7759/cureus.58575","leads":["单凭这一张图，可以安全报告哪项？","最有助于进一步鉴别的是？","怎样写结论既能预警又不越过证据？"],"options":[["内口附近有血流，需明确其来源和走行","内口见两种颜色，已确定为一对胎儿动静脉","胎盘不低，内口血流可视作母体宫颈静脉","彩色信号邻近胎先露，即可认定脐带先露","血流贴近宫颈管，已经证实帆状脐带附着"],["追踪胎膜内走行并用频谱与母胎心率核对","提高彩色增益，用信号面积判断血管是否受保护","按血流方向是否朝向探头判断其为母体或胎儿来源","以单一切面测出的血管宽度确定动脉归属","仅核对胎盘边缘至内口的距离来排除跨口血管"],["疑前置血管，标明未显示部分，尽快产科专项评估","多次显示近内口血流，可直接确诊前置血管并分型","脐带附着点未见异常，可排除胎膜内血管跨越内口","两次位置相近可确定为固定的母体宫颈血管","胎盘位置持续正常，按常规检查未见异常处理"]],"avoid":[false,false,false]},"G07":{"title":"剖宫产瘢痕与胎盘膀胱界面","doi":"10.1093/jscr/rjad319","leads":["哪组影像线索最需重点追踪？","MRI 在本例最有价值的补充是什么？","向临床沟通时应优先报告什么？"],"options":[["胎盘内不规则腔隙、局部外凸及界面异常血管","散在小钙化点、胎盘分叶与均匀的后方低回声","边缘单个静脉池、局部子宫收缩和完整肌层","胎盘边缘囊性回声、正常膀胱壁与胎膜皱褶","基底板平整、胎盘局部增厚与脐带边缘附着"],["定位胎盘异常附着的范围及与膀胱等邻近结构的关系","用胎盘内条带数量精确推断绒毛侵入的毫米深度","按 MRI 信号强弱判定胎盘腔隙中的具体血流速度","以膀胱壁受压程度代替产科评估预测术中失血量","将一次肌层变薄直接作为胎盘穿透膀胱的病理证据"],["可疑区域位置、肌层及浆膜膀胱关系和出血风险","按胎盘厚度和成熟度估计胎盘分离是否会顺利","以胎盘腔隙平均径报告具体侵入层次和病理亚型","只列出胎儿生长指标，将界面异常留待分娩后确认","报告 MRI 所见为确定膀胱侵犯，省略影像局限"]],"avoid":[false,false,false]},"G08":{"title":"产后出血与随时间消失的血管征象","doi":"10.7759/cureus.118218","leads":["由灰阶动态出发，最有价值的下一项鉴别是什么？","怎样准确表达检查之间的关系？","如果再次遇到相似病人，最应补存哪个影像证据？"],"options":[["核实旋转血流及与动脉相通的颈部","以较低增益测量宫腔积血的前后径","测量瘢痕到宫颈内口与子宫底部的距离","比较宫腔内血块与邻近肌层的回声强度","观察双侧卵巢的卵泡数量和卵巢间质血流"],["早期高度怀疑子宫动脉假性动脉瘤，后期未再证实","后期 DSA 阴性已经否定早期存在任何动脉病变","早期彩色旋流证实持续存在的动静脉畸形","多期 CT 阴性可判为早期观察到宫腔积血伪影","早期血流证实假性动脉瘤，后期阴性代表已经自愈"],["可疑瘤颈的连续性与颈部往返血流频谱","病灶外周一处动脉的峰值速度及搏动指数","同侧卵巢静脉最大内径及呼吸相位变化","低回声区面积和邻近切口的最薄肌层厚度","病灶内最亮像素的色彩及中央旋流的顺逆方向"]],"avoid":[false,false,false]},"G09":{"title":"盆腔包块的侧别陷阱","doi":"10.7759/cureus.82104","leads":["哪一点能纠正“偏左就来自左侧”的直觉？","哪一判断应优先反馈给妇科？","若相似病例彩色多普勒仍显示部分动脉血流，该如何决策？"],"options":[["左卵巢可另行显示，需追查右侧卵巢去向","团块最长径位于子宫中线左侧且左侧积液多","子宫后方病变在膀胱充盈后仍保持偏左位置","团块内部有多个囊性区，左侧压痛较明显","团块上缘邻近左侧髂动脉，局部血流较少"],["右侧卵巢发生扭转并有出血","左卵巢黄体破裂伴盆腔积血","子宫后壁浆膜下肌瘤红色变性","右侧输卵管积水合并左侧附件炎","左侧卵巢子宫内膜异位囊肿破裂"],["不能排除扭转，应及时请妇科评估并复核卵巢蒂部","存在动脉血流说明组织无缺血风险，可择期复查","将部分动脉灌注视为扭转已完全自行复位的依据","依据残余血流速度推算扭转角度后再决定是否沟通","多普勒显示有血流时，以单纯囊内出血作为最终结论"]],"avoid":[false,false,false]},"G10":{"title":"孕期右下腹痛与保留的卵巢血流","doi":"10.1155/crog/8852614","leads":["在这一张存图上，最严谨的说法是什么？","若卵巢本身与阑尾均不能解释附件旁病变，仍需保留哪种急症？","怎样把这个个案用于实际判断才合理？"],"options":[["局部有可见血流，无法判断整个输卵管的血供","彩色信号位于附件区，支持卵巢和输卵管均灌注充分","右侧卵巢的动静脉频谱均正常，可排除静脉梗阻","图上已完整显示囊壁和蒂部，并可见囊壁周向增强","见到搏动性动脉血流即可判断附件未发生扭转"],["孤立性输卵管扭转","单纯右卵巢黄体破裂","卵巢肿物蒂扭转","阑尾穿孔伴局部脓肿","回盲部肠套叠伴近端梗阻"],["卵巢有流仍可能有附件急症，持续腹痛及时升级评估","右附件区可见血流，更宜把本次疼痛归为子宫增大牵拉","可由右髂窝积液直接确定输卵管扭转次数并预测活性","阑尾正常可把孕期右下腹痛的排查限定在卵巢自身","若再次遇到影像相似患者，可用本例直接推断其手术结局"]],"avoid":[false,false,false]},"G11":{"title":"从盆腔向上追踪的静脉内实性结构","doi":"10.3389/fonc.2026.1996402","leads":["为明确病变范围，最重要的检查动作是哪项？","在血栓以外必须考虑什么？","下一步最值得在报告中提出哪一项？"],"options":[["沿盆腔引流静脉追至下腔静脉并定位其头端","在团块最大径处测量长宽比并按回声强弱分级","固定盆腔静脉起始点记录一次最低阻力指数","沿同侧髂动脉追到腹主动脉，测量动脉内径","以盆腔最明显团块的上缘作为全部病变的头端"],["子宫静脉内平滑肌瘤病","盆腔静脉单纯迂曲扩张","子宫腺肌症伴局灶囊变","腹膜播散性平滑肌瘤病","卵巢静脉壁局限性钙化"],["复核近心端范围，按需评价右心及跨区影像","若盆腔内回声边界清楚则以盆腔分布作为全部范围","若下腔静脉仍有血流则推断近心端未受累","按肿块与肌层回声相近即判定全部成分为良性","将全部静脉腔内病变统一按新鲜血栓描述并随访"]],"avoid":[false,false,false]},"G12":{"title":"胎儿右位心与肺动脉供血方向","doi":"10.3389/fmed.2022.904662","leads":["下一步最可靠的定位方法是什么？","哪项最值得沿异常血流继续寻找？","迁移到其他胎儿时，哪种做法能降低误判？"],"options":[["用胎位、脊柱、胃泡与静脉回流共同确定心房排列","按心尖朝向确定心房正反位，再推测胃泡所在侧","根据屏幕右侧的心腔位置命名为形态学右心室","用单个胃泡切面确定心脏位置及房室连接方式","按降主动脉单支血管与探头的距离判定心房形态"],["异常走行的动脉导管向肺动脉供血","主肺动脉直接向降主动脉作正常分流","左上肺静脉引流至左侧头臂静脉","右室跨正常肺动脉瓣顺向射血","双侧分支肺动脉均为盲端且无血供"],["标明切面与流向参照，追踪大血管起源及分支","将颜色相同的所有大血管归为同一心室起源","根据最粗的一支血管判定与其相连的必为左室","以单个四腔心切面判断导管及肺动脉的起止","只要肺动脉分支有顺行血流即可认定瓣口开放"]],"avoid":[false,false,false]},"G13":{"title":"主动脉弓看似中断时如何复核","doi":"10.1186/s12872-021-01987-7","leads":["二维未能追到完整弓部时，最合适的判断是？","哪一种解释更符合补充证据？","面对另一个疑似弓部发育不良的胎儿，最有价值的补充是？"],"options":[["弓部连续性存疑，需从多角度追踪峡部","四腔心左右相近，支持主动脉弓结构正常","较粗血管弓即为主动脉弓，可据此排除缩窄","二维未连续显示即确诊主动脉弓完全离断","两侧血管粗细不同足以确定双主动脉弓"],["主动脉缩窄伴细长且成角的峡部","主动脉弓完全离断且近远端无连续性","单纯动脉导管提前收缩而主动脉弓正常","左右双弓围绕气管形成完整血管环","主动脉弓起始处局限性瘤样扩张"],["对照主动脉弓与导管，测峡部、辨血流并专科随访","以三维图重建出的最窄彩色管径替代二维测量及随访","用一次四腔心左右心室比例判断出生后弓部的通畅度","以彩色血流存在排除缩窄，按正常弓部结束评估","将最粗血管视为主动脉，按该处直径直接评估峡部"]],"avoid":[false,false,false]},"G14":{"title":"胎儿心律异常与二尖瓣附属结构","doi":"10.1186/s43044-022-00263-z","leads":["若要鉴别左室内活动结构，首要记录哪组信息？","随访时最需要连续评估哪组后果？","出生后复查保留附属瓣膜组织，未再显示心尖膨出。哪种总结准确？"],"options":[["附着点、与瓣叶运动的关系及流出道影响","活动组织本身的回声等级及后方衰减的深度","左室心尖至房室交界的长度和胎儿胸廓横径","双侧房室瓣环内径比例及心尖朝向的角度","左房面积、肺静脉数目与卵圆孔瓣摆动速度"],["左室流出道有无梗阻、心律与心功能变化","胎心平均心率、胎儿双顶径和胎盘分级","右室流出道宽度、肺动脉分支和右室壁厚度","左室内活动组织的回声及胎儿脐带附着位置","卵圆孔瓣摆幅、心脏位置及脐动脉搏动指数"],["附属瓣膜组织已获证实，心尖膨出在随访中未再显示","出生后未见膨出，说明产前所有结构判断都不可信","附属瓣膜组织得到证实，心尖膨出也应写为持续存在","两种异常曾经同时出现，足以证实早搏由瓣膜组织引发","随访未见梗阻，可预测相同产前表现均无远期风险"]],"avoid":[false,false,false]},"E01":{"title":"腹主动脉瘤壁中断与腹膜后出血","doi":"10.5811/cpcem.61897","leads":["大血管周围最值得警惕的组合是什么？","现在最符合哪一诊断？","若床旁检查已高度怀疑此征象，报告动作应怎样安排？"],"options":[["主动脉明显扩张，局部管壁似中断且旁有低回声","主动脉内见固定附壁回声，外壁连续且周围清晰","管腔内平行双线随心动摆动，壁外脂肪间隙完整","主动脉前方静脉扩张，局部无明确动脉轮廓异常","主动脉旁可见成串结节，动脉管径未见明显增大"],["腹主动脉瘤破裂，伴有腹膜后血肿","未破裂腹主动脉瘤伴孤立附壁血栓","腹主动脉夹层伴真腔受压但外壁完整","腹膜后纤维化包绕腹主动脉及输尿管","髂总动脉单纯性扩张伴局灶斑块"],["立即通知急诊及血管外科，同步记录所见","生命体征暂稳，待书面报告审核后按常规通知","先找到腔内向壁外的彩色射流再报告破裂风险","等完成髂动脉分支流速与狭窄分级后再口头预警","先观察腹腔游离液是否增加，再决定是否升级"]],"avoid":[false,false,false]},"E02":{"title":"FAST 阳性后，肝缘的局部彩色信号","doi":"10.5811/cpcem.21315","leads":["本段最需要单独记录的发现是？","如何把两种检查放在一起解释？","如果另一位患者的 FAST 阴性但休克仍无法解释，应怎样理解？"],"options":[["肝周有积液，肝缘附近有局灶彩色信号","右肾盂扩张伴肾门血管的正常显色","肝内无回声区伴扩张胆管沿门脉走行","膈肌上方积液，肝肾间隙未见液体","肝后下腔静脉扩张伴静脉血流反向"],["肝源性腹腔出血高度可疑，需紧急协同处理","以膈上积血解释休克，肝缘信号为镜像","倾向肾周孤立血肿，腹腔未见受累依据","考虑心源性淤血腹水，肝周改变为慢性过程","倾向局部肝静脉充血，不支持近期血液丢失"],["结合变化复评，继续寻找其他出血及休克来源","将阴性结果视为已排除腹膜后大血管损伤","认为失血可能性已很低，等待血红蛋白再次下降","优先限定为心源性休克，不再追踪腹部变化","改看同一帧的肝缘彩色信号来排除所有活动出血"]],"avoid":[false,false,false]},"E03":{"title":"主动脉根部的线样结构","doi":"10.24908/pocus.v8i2.16533","leads":["哪些表现最应触发换切面验证？","按 Stanford 分型，应归入哪一类？","在正式病变范围尚未明确时，床旁报告哪种表述合适？"],"options":[["主动脉根部扩张，腔内见活动线样结构","主动脉瓣明显增厚且瓣上管腔均一","根部外侧连续环形积液伴心房受压","二尖瓣前叶突入左室流出道并接触室间隔","降主动脉壁局限钙化伴远场重复强回声"],["归入 A 型，依据是升主动脉受累","B 型，依据是降主动脉没有受累","B 型，依据是病变局限在弓部近端","需先确认内膜破口数量才可以分型","需先测出假腔最大径才可以分型"],["疑升主动脉夹层，紧急沟通并评估反流和心包情况","床旁长轴未显示弓部病变，可报告远端分支均正常","根部线样回声先按混响处理，待出现压差再升级","目前未见心包积液，建议按单纯主动脉扩张随访","依据线样回声活动幅度即可定位撕裂口并确定全长"]],"avoid":[false,false,false]},"E04":{"title":"血流回升，精索仍有异常","doi":"10.24908/pocus.v9i1.17201","leads":["单看当前彩色短片，能够确定什么？","什么最能解释这种前后变化？","什么措施最能降低这类漏诊？"],"options":[["两侧均可见血流，仍需结合精索与症状","右侧血流完全消失，提示持续性完全阻断","患侧血流增多足以将病因定位为附睾炎","两侧均显色，支持精索血供全程稳定","仅外周壁层显色，双侧实质均看不到血流"],["部分或间歇性精索扭转伴残存血流","睾丸附件扭转伴局灶充血","单纯急性附睾炎合并反应性积液","精索静脉曲张伴间断静脉返流","外伤后睾丸局部挫伤伴反应性水肿"],["同设置比较双侧并追踪精索，同步紧急沟通","以血流最丰富的一帧作为最终灌注状态报告","以症状缓解和血流恢复作为解除风险的联合终点","以睾丸下极单点动脉频谱代替精索全程检查","等待再次完全无血流后再向泌尿外科提示扭转"]],"avoid":[false,false,false]},"E05":{"title":"边界直径的阑尾如何报告","doi":"10.24908/pocus.v9i1.16860","leads":["原片局部结构上最值得描述的是什么？","这一组资料最适合哪种判断？","如果复查时未完整显示阑尾，最需要避免什么？"],"options":[["管壁似增厚，连续性和可压性需验证","完整盲端已经显示，周围脂肪回声无改变","肠套叠长段延续，套入肠系膜内可见淋巴结","均质薄壁管腔与右肾盂直接相通","右侧髂血管旁可见独立椭圆形实质结节"],["有早期炎症可能，结合查体与动态复评","首测超过 6 mm 已可认定为穿孔性阑尾炎","复查见部分可压，已能排除活动性炎症","血象正常说明局部脂肪变化与阑尾无关","两次相差 1 mm，足以确定炎症已经消退"],["把未能完整显示直接写成阑尾正常","区分管腔实测值和未能观察的区段","说明加压后结构改变及局部压痛位置","记录周围脂肪异常和是否伴局部积液","说明受检范围和需要临床复评的原因"]],"avoid":[false,false,true]},"E06":{"title":"右下腹管状结构中的强回声","doi":"10.5811/cpcem.2020.7.48155","leads":["哪一项最能帮助确认这条结构的来源？","哪组补扫最能验证替代诊断？","如果阑尾本身仍未见全程，报告如何组织？"],"options":[["追踪近远端与盲肠或泌尿道的连续关系","比较强回声类型、大小及后方声影宽度","测量局部管径并沿长轴对照前后壁厚度","用彩色混叠或闪烁伪影定位管腔强回声","在局部压痛最显著的切面验证组织可压性"],["同侧肾集合系统、输尿管及膀胱连接处","末端回肠、回盲瓣及右侧结肠周围脂肪","髂总静脉、股总静脉及加压时腔内血流","胆囊、胆总管及肝内胆管树的扩张程度","腰大肌、腹股沟管及腹壁浅深筋膜间隙"],["分开说明尿路异常和阑尾实际显示的范围","将右下腹强回声归为粪石并统一解释症状","由尿路梗阻证据推断阑尾结构已显示正常","将后腹膜管道直径同时作为阑尾外径记录","把可疑管状结构和阑尾统一写成局部肠管"]],"avoid":[false,false,false]},"E07":{"title":"胆囊内气体与结石声影","doi":"10.5811/cpcem.2019.11.45337","leads":["除了常见结石外，什么征象最值得警惕？","综合临床最应紧急提示什么？","若只在一个切面看到异常亮点，下一步怎样提高可信度？"],"options":[["腔内点状强回声伴混响和不洁声影","胆囊底部壁内小囊样结构伴短彗尾","胆囊颈部固定强回声伴边界清晰的声影","后壁低回声带伴远场均匀透声增强","腔内絮状回声沉积且后方无明显衰减"],["警惕气肿性胆囊炎，同时考虑操作后积气","倾向支架相关单纯积气，胆囊局部改变意义小","主要考虑胆囊腺肌增生，腔内气体来自壁内窦","按无并发症胆囊结石解释全部循环变化","诊断胆肠瘘，因胆道内镜史可直接证实瘘道"],["变换声窗，病情允许时改变体位定位腔、壁与肠管","固定切面提高增益，比较最亮点与肝包膜亮度","依高频探头下单个声影的宽度确定气体所在层次","将混响条数与强回声数量相乘估计腔内气体量","比较一次彩色取样中有无闪烁来确定气体来自肠管"]],"avoid":[false,false,false]},"E08":{"title":"左侧深静脉血栓后追查髂静脉","doi":"10.24908/pocus.v6i2.15105","leads":["哪项局部征象最值得追踪？","哪项能够解释异常集中的左侧近端病变？","向临床报告时如何区分两层证据？"],"options":[["静脉扩张且加压时管壁未能完全贴合","静脉壁完全贴合，动脉出现节律性扩张","静脉呈细条状，随加压与呼吸完全消失","股动脉局部瘤样扩张，旁有瘤颈结构","血管外包块随加压连续回纳至腹腔"],["有症状的髂静脉压迫相关回流障碍","腹股沟疝直接挤压股动脉导致静脉回流增多","左肾静脉受压导致肾静脉高压","右髂静脉受压引起左侧动脉供血不足","髂动静脉瘘引起局部静脉高动力循环"],["先说明血栓部位与范围，再报告近端受压的证据","从股静脉不能压闭直接推断髂静脉的受压比例","以髂静脉受压形态判定远端血栓的具体形成时间","按左侧症状将不可见的盆腔静脉均计入血栓长度","只报告髂动脉压迫，不再列出深静脉受累的节段"]],"avoid":[false,false,false]},"E09":{"title":"儿童右下腹短段靶环","doi":"10.1186/2036-7902-6-7","leads":["哪个征象最贴近该局部结构？","哪种解释最符合这些信息？","复查中出现哪组变化最应升级评估？"],"options":[["肠管套叠形成多层同心靶环样结构","阑尾周边单层高回声脂肪围绕盲管","肠系膜多发椭圆结节和高回声门","肠管壁局灶囊性膨出伴双层囊壁","输尿管管腔扩张伴后方强声影"],["首先考虑短暂性小肠套叠的可能","回结型套叠伴明确近端机械性梗阻","阑尾内翻进入盲肠造成持续性套叠","小肠重复畸形伴囊内感染","肠系膜淋巴结炎引起固定局灶包块"],["持续套叠伴上游扩张、壁血流异常及症状加重","靶环已消失，肠蠕动恢复且复查无上游肠管扩张","局部短段重叠逐渐缩小，壁血流对称且腹痛缓解","上游肠内容少量流动，短时观察后局部层次恢复","同一段横径轻度变小，患儿缓解且无腹膜刺激征"]],"avoid":[false,false,false]},"E10":{"title":"心影增大，是否已经填塞","doi":"10.24908/pocus.v7i1.15162","leads":["这两段影像最支持哪一项？","如何表述当前的血流动力学判断？","下一组动态检查最有意义的是？"],"options":[["多切面见心脏周围液性暗区，考虑心包积液","心前方局限颗粒状回声，首先考虑心外膜脂肪","暗区完全位于降主动脉以远，倾向左侧胸腔积液","左室后壁局部中断，伴心室腔向心外膨出","左房后有独立管状暗区，符合冠状静脉窦扩张"],["证实有积液，现有材料尚不足以据此认定心脏填塞","心包内见液性暗区且心影扩大，符合确定性填塞","下腔静脉随呼吸变化，已排除所有形式的心包压迫","只要射血分数保留，积液就不会影响循环","以胸片心胸比推算心包压力，并据此进行血流分型"],["右房右室受压时相、流入呼吸变化与循环状态","胸片心影大小、积液最大厚度与心脏长轴长度","左室整体射血分数、室壁增厚率与左房收缩幅度","单一呼气末的心包间距、肋间宽度和呼吸频率","心率、胸片正侧位的心包轮廓与胸膜滑动幅度"]],"avoid":[false,false,false]},"E11":{"title":"新生儿胸腔内气与液的交界","doi":"10.3389/fped.2025.1637262","leads":["最贴合画面的描述是？","这份病例报告首先考虑哪一种组合？","把该观察带入下一名呼吸困难新生儿时，哪项最严谨？"],"options":[["含气界面与液性暗区交界随呼吸动态变化","肋骨声影固定不动，胸膜深部均为实性组织","膈肌与肝脏之间出现固定的镜像实质回声","胸膜下局灶肺实变内可见支气管气相流动","均质无回声区内仅见随心动摆动的线状分隔"],["同侧气胸与胸腔积液并存","单纯胸腔积液伴肺不张","肺间质水肿伴局灶性实变","纵隔气肿伴少量心包积液","先天性膈疝伴胸腔内肠管"],["先评估稳定性，再核对多区胸膜、膈肌及气胸征象","以气液交界移动幅度直接换算胸膜腔内气体体积","把该交界直接作为所有新生儿张力性气胸的诊断点","依据单处 M 型条码样波形判定同侧肺完全萎陷","采用仰卧位单一区域的气液分界排除其他肺部病变"]],"avoid":[false,false,false]},"E12":{"title":"ST 段异常与右心负荷","doi":"10.1155/cric/9651125","leads":["原片中值得优先复核的组合是？","哪一项最能串起这组证据？","若下一位患者右室大小正常，能否用床旁超声排除肺栓塞？"],"options":[["右室扩大且整体收缩活动减弱","右室缩小，舒张期游离壁塌陷","左室明显扩大并整体收缩减弱","左室心尖膨出，基底段收缩增强","右室壁均匀增厚，流出道明显变窄"],["双侧肺动脉栓塞伴右心压力负荷增加","孤立前壁心肌梗死伴左心收缩功能下降","单纯急性右室梗死伴肺动脉分支正常","主动脉瓣重度反流引起的左室容量负荷","急性心包积液引起的右室充盈受限"],["不能，应结合临床概率及适应证进一步评估","可以，肺动脉分支有栓子即应出现右室扩张","可以，同时左室收缩正常就排除了肺血管阻塞","不能，需以正常下腔静脉作为最终排除依据","可以，右室大小对所有范围的栓塞都有同等敏感度"]],"avoid":[false,false,false]},"E13":{"title":"搭桥术后不典型的局限压迫","doi":"10.1186/s13089-021-00225-7","leads":["本段最重要的异常线索是？","哪一项最符合当前的危险机制？","如果早期经胸图像不满意又持续低血压，最重要的动作是什么？"],"options":[["右房局部变小并呈受压形态","右房显著扩张，房间隔向左房膨出","三尖瓣瓣叶向右房明显翻转","右室游离壁舒张期弥漫扩张","大量环周液性暗区伴全心摆动"],["术后心包内局限血凝块限制右心充盈","三尖瓣反流加重导致右房容量显著增加","心房内游离血栓经三尖瓣口间歇嵌顿","房间隔黏液瘤导致左房流出道受阻","单纯血容量不足导致右房外侧出现实性影"],["紧急联系心外科并补充评估局限性压迫风险","未见环周积液，先按容量不足处理并延后复查","先等待典型下腔静脉表现，再考虑术后填塞","按团块实性回声首先转入择期肿瘤性质评估","重复原有单一声窗至测出液体厚度再报告"]],"avoid":[false,false,false]},"E14":{"title":"孕期腿痛，股静脉仍可压闭","doi":"10.5811/cpcem.2017.1.33536","leads":["哪组发现支持进一步追查左侧近端回流？","如何解释局部还能压闭这一点？","如果盆腔静脉未能直接显示，最合适的结论是什么？"],"options":[["左股静脉偏宽且频谱呼吸相位变化减弱","左股静脉较细，呼吸相位变化更加明显","双侧静脉频谱随呼吸变化相近且幅度一致","右股静脉明显扩张，右侧持续单相血流","左侧管腔偏小且挤压远端时出现孤立反流"],["当前节段可压不排除更近端髂静脉血栓","腹股沟静脉能压闭即支持近端髂静脉畅通","需要加压才闭合可确定该段有附壁新鲜血栓","孕期左股静脉能压闭可排除静脉性症状","局部可压性与上游通畅程度存在固定比例"],["记录盲区和间接异常，及时提示进一步评估","有限检查中的股静脉可压，结论写全程深静脉通畅","按频谱变化直接确定髂静脉闭塞的起止位置","将孕期左侧血流异常全部归因于生理性压迫","以下肢症状侧别代替盆腔静脉的影像学定位"]],"avoid":[false,false,false]},"C01":{"title":"先天性肝血管瘤的充填方向","doi":"10.1007/s00247-021-04976-2","leads":["这段动脉期最有辨别力的表现是？","多时相最相符的工作判断是？","要让下一位医生复核微泡在病灶内的充填过程，哪组信息最直接？"],"options":[["周缘不连续结节样增强","中心分支向外放射状增强","周边连续等厚环状增强","整灶近同步均匀高增强","偏心条状强化后迅速转低"],["先天性肝血管瘤","肝间叶性错构瘤","富血供性肝母细胞瘤","肝神经母细胞瘤转移","肝内局灶性结节性增生"],["初始增强部位、方向和晚期相对强化","最大径、边缘锐利度及是否压迫肝静脉","基线回声、后方衰减和局部钙化范围","灶内供血动脉阻力、管径及静脉回流","局部峰值时间、绝对灰度和探头频率"]],"avoid":[false,false,false]},"C02":{"title":"肝局灶性结节性增生的供血起点","doi":"10.1007/s00247-021-04976-2","leads":["哪项最符合早期的变化？","以下哪项与这一整组表现最相符？","如何判断中央暗区是否为整个病灶的洗脱？"],"options":[["中心先亮，分支向周边放射状展开","边缘早期亮点向中央汇合","整灶同步高增强，中心先转低","完整周边环增强，中心灌注延迟","单支供血自一侧向另一侧推进"],["局灶性结节性增生","炎症型肝细胞腺瘤","纤维板层型肝细胞癌","慢充填型肝血管瘤","肝血管平滑肌脂肪瘤"],["分别比较瘢痕、实性区及邻近肝组织","按低增强区面积变化估算整灶洗脱","取中央最低灰度与病灶早期峰值比","用门静脉亮度替代同层肝脏作参照","在晚期单独比较病灶中心和边缘"]],"avoid":[false,false,false]},"C03":{"title":"青少年富血供肝肿瘤的相对洗脱","doi":"10.1007/s00247-021-04976-2","leads":["按时间顺序，哪种变化最接近原片？","这一灌注模式支持哪种报告措辞？","该例作者诊断为纤维板层型肝细胞癌。迁移到下一例，如何利用本例的灌注信息？"],"options":[["病灶先高增强，随后与背景接近","先与背景相仿，随后向心性强化","边缘先亮，继而中央持续无灌注","动脉期偏低，继而逐步高于肝","始终等于背景，仅局部出现声影"],["富血供肿物伴相对洗脱，需警惕恶性","实质转为等增强，首先考虑典型 FNH","延迟充填较慢，倾向海绵状血管瘤","周边一过性增强，考虑局灶性脂肪缺失","肝实质性结节，洗脱缓慢提示良性瘢痕"],["保留时相描述，结合年龄与肝背景再验证","依洗脱斜率区分纤维板层型和普通型肝癌","以无肝硬化为由调低该病灶的恶性风险","套用成人高危肝分级决定是否需要病理","将动脉期高强化伴慢洗脱归为肝腺瘤谱系"]],"avoid":[false,false,false]},"C04":{"title":"肾母细胞瘤患儿的肝内病灶","doi":"10.1007/s00247-021-04976-2","leads":["相对周围肝实质，病灶怎样变化？","结合原发病，报告最应优先提示什么？","若屏幕上整个造影区域也在变暗，怎样排除技术性假象？"],"options":[["在背景强化后较早成为低增强灶","灶内持续高增强，随背景同步衰减","起初呈环形增强，延迟向中心填充","病灶持续等增强，远场同步变暗","早期全灶低增强，随后高于邻近肝"],["警惕原发肿瘤的肝转移","优先考虑治疗相关的 FNH 样结节","考虑肝内局灶性脂肪缺失","倾向小型快速充填性血管瘤","倾向一过性节段灌注差异"],["核对同深度背景肝、切面和声输出","将近场肝包膜的亮度作为整层参照","按造影开始和结束两帧的绝对灰度判读","改用较高声输出后连续观察信号衰减","用病灶最暗帧与正常肝最亮帧直接比较"]],"avoid":[false,false,false]},"C05":{"title":"慢性肝病背景下两种造影为何不一致","doi":"10.3390/medicines7090051","leads":["在造影过程中，哪一项最支持局部可能存在真实占位？","为何 CT 上同一位置可能不够醒目？","在符合适用人群的前提下，如何理解原文采用的 CEUS LR-M？"],"options":[["病灶与肝实质强化节律明显不同","灰阶上病灶较周围脂肪肝低回声","灶内血管走行平直且没有推移","边缘呈地理样并沿细小血管分布","各时相与周围肝脏基本同步增强"],["离散采集可能错过短暂强化高峰","相同注射秒数代表两种造影剂同一相位","微泡进入间质使超声动脉期延长","应将 CT 最早强化帧等同于超声峰值","脂肪变会让两种检查等比例降低对比"],["高度疑恶性，缺乏肝细胞癌的特异性","恶性概率很高，等同于肝细胞癌确诊","提示非肝细胞来源恶性肿瘤已获证实","倾向良性，多为非肿块型灌注异常","图像质量不足，应视为无法分类的检查"]],"avoid":[false,false,false]},"C06":{"title":"肝细胞癌也可能缺乏典型晚期缺损","doi":"10.3390/diagnostics12010141","leads":["原文用高机械指数破泡观察时，结节处显示什么？","常规 Kupffer 期接近等增强，能否据此定性？","为复核两次 Kupffer 期表现为什么不同，最需要保留哪组信息？"],"options":[["相对背景可见局灶造影缺损","病灶内外信号强度始终相近","造影侧仅见中心点状高增强","外周环状高增强并向心性充填","深部整体变暗，灶内无局灶差别"],["常规期无缺损仍不能排除肝细胞癌","常规期等增强可把本例归为典型良性结节","破泡后局部缺损足以诊断肝内转移","五分钟内不洗脱更应优先考虑胆管癌","可按两次不同声输出的亮度计算洗脱时间"],["制剂种类、时相、灰阶背景及机械指数","探头中心频率、肋间隙、焦点和患者体位","结节长短径、形态、肝表面和门脉内径","注射通道、冲管液量、心率和屏气时长","造影动脉峰值、峰值时间及门脉流速"]],"avoid":[false,false,false]},"C07":{"title":"肝内液液平面与延迟充填","doi":"10.5334/jbsr.2824","leads":["哪组变化最符合图中病灶？","最合理的鉴别方向是？","面对三种检查的差异，哪种处理最稳妥？"],"options":[["周边结节样增强，延迟充填未见洗脱","边缘连续环状增强，中央持续不灌注","中心向外放射状增强，晚期遗留瘢痕","外周实性区早期增强，晚期相对洗脱","上下层同步无增强，仅见分隔线强化"],["非典型慢血流性血管瘤","囊性转移瘤伴分层出血","肝内黏液性囊性肿瘤","单纯性肝囊肿伴陈旧出血","局灶性结节性增生伴中心瘢痕"],["核对对应病灶、采集时相和临床背景，保留鉴别","据液液平面优先定为出血性囊肿并结束评估","依据常规 CT 无强化，忽略超声内的微泡信号","按 CEUS 充填判为典型病变，不再核对定位","以一次融合定位成功推断所有结节组织类型相同"]],"avoid":[false,false,false]},"C08":{"title":"多囊肝里的一块异常实质","doi":"10.3389/fonc.2026.1821947","leads":["箭头所指病灶的动态特征是？","PET/CT 对此时的判断最主要增加了什么？","若专科决定获取组织，哪一项体现超声造影的附加价值？"],"options":[["周缘不均匀增强，较早洗脱并有晚期缺损","早期囊壁等增强，晚期内部保持无灌注","周缘点状增强向心展开，晚期完成充填","分隔一过性强化，周围实质各期等增强","中央先出现血管影，晚期保持均匀高增强"],["补充病变的代谢活性和全身分布","明确肝内强化灶的淋巴细胞亚型","鉴别局部感染与肿瘤并直接定性","排除所有微小的肝外受累病灶","确认肿瘤是肝原发而非继发性病变"],["识别仍有灌注的实性区，避开无灌注区","以最先出现暗区的位置指示活性最高处","用最高峰值代替对周围血管关系的评估","把邻近大片无强化囊液视作实质取样区","按最晚增强的位置推断特定细胞亚型"]],"avoid":[false,false,false]},"C09":{"title":"胆囊内碎屑、壁与壁外积液","doi":"10.24908/pocusj.v10i01.18166","leads":["灰阶腔内的絮状回声在造影侧如何表现？","哪项最需要立即反馈给临床？","复核时怎样避免把切面伪影误报成缺口？"],"options":[["腔内无对应强化，壁可强化","腔内与增厚壁呈同步增强","腔内见分支增强，壁缺乏灌注","内容物缓慢充填，壁早期洗脱","腔内附壁区较胆囊壁更早强化"],["局部强化壁中断伴邻近积液，警惕穿孔","腔内无灌注碎屑，首先报告胆囊内实性肿瘤","壁增厚伴腔内回声，倾向单纯腺肌增生","壁旁液体无灌注，提示已形成实性转移","壁强化不均，考虑弥漫性胆囊壁内出血"],["多切面追踪壁，对照积液部位与 CT 所见","固定单一切面，提高增益直到壁呈连续强回声","沿积液最大径测量后，以积液量估算缺口大小","用腔内碎屑是否移动来判断胆囊壁是否完整","仅选强化最显著的一帧评价整段壁的连续性"]],"avoid":[false,false,false]},"C10":{"title":"异位实质器官全灌注缺失","doi":"10.1259/bjrcr.20150342","leads":["造影图对这枚结构提供了哪条关键信息？","结合形态、位置和血供，应优先警惕什么？","哪项最影响沟通的紧迫程度？"],"options":[["实质及门部均未见预期的强化","门部灌注保留，实质仅见楔形缺损","器官呈斑马纹增强后趋于均匀","门部大血管提前显影，周缘延迟强化","实质早期灌注正常，随后迅速洗脱"],["游走脾发生扭转并伴梗死","游走脾伴局灶性脾挫伤","蒂较长的副脾伴局灶性出血","异位肾合并节段性肾动脉栓塞","腹膜后实性肿瘤伴中心性坏死"],["蒂部扭转征与整体失灌注并存","正常脾窝空虚且下腹可见异位器官","灰阶回声不均且局部边界清晰","实性结构与邻近肾脏回声不同","下腹团块较大并导致邻近肠管移位"]],"avoid":[false,false,false]},"C11":{"title":"腹主动脉腔内修复术后的瘤囊灌注","doi":"10.1007/s00261-017-1329-7","leads":["哪项表现值得重点核实？","若要进一步支持Ⅱ型内漏，应该验证哪一种供血机制？","正式复查报告中最需要补齐什么？"],"options":[["支架腔外、瘤囊内可见局部微泡灌注","近端支架内有增强血流通过且边缘齐整","瘤囊内强回声固定，与灰阶钙化位置一致","远端支架内增强信号随呼吸轻度波动","深部支架后方呈局部持续性信号衰减"],["分支动脉逆行灌入瘤囊","近端锚定区密封不全","远端锚定区贴壁不良","支架组件连接处发生分离","移植物织物出现弥漫渗漏"],["瘤囊直径的变化、供血来源、锚定区及支架情况","主髂动脉内径、管壁钙化范围及主动脉搏动","首次显影时间、最大增强强度及造影剂剂量","支架全长、金属回声及近端血栓的回声分级","肾动脉阻力指数、髂动脉流速和双下肢灌注"]],"avoid":[false,false,false]},"C12":{"title":"肾上极的灌注缺损","doi":"10.1007/s00261-017-1329-7","leads":["现阶段最恰当的判断是？","哪项最符合新增证据？","报告结论应保留哪一项限制？"],"options":[["灰阶变化轻，上极少流需核实灌注","肾上极肾盏扩张，内部可见碎屑","上部皮质肿胀，弥漫血流增多","上极边缘隆起，内见丰富分支血流","肾盂旁囊性区向上极集合系统延续"],["上极局灶灌注缺损，符合节段性肾梗死","位于肾窦内的囊肿，推挤上极肾实质","肾盏局限性扩张，沿上极漏斗部延伸","上极外生性实性肿物，伴内部坏死区","肾实质广泛失灌注，考虑主干完全闭塞"],["灌注缺损范围可描述，栓源仍需追查","可用皮质缺损面积推算单肾滤过率","可从楔形尖端直接确定心源性栓塞","可将既往 CTA 的边界视为本次精确范围","可依一次无增强确定组织已不可逆坏死"]],"avoid":[false,false,false]},"C13":{"title":"新生儿腹部巨块的起源与灌注","doi":"10.1007/s00431-026-07166-0","leads":["哪些区域值得在下一切面继续追踪？","如何解释中央最初就未强化的区域？","面对新生儿巨大腹膜后肿块，先补哪项最有助于缩小范围？"],"options":[["强化的周边实质及早期未增强的中央区","中央放射状供血及延迟充填的周边组织","最先增强的中央实质和后续洗脱的中心区","包膜外扩张静脉与均匀增强的整块实质","无灌注的均质团块和其内单层高回声分隔"],["可对应坏死或出血，需结合其他影像序列","符合极早洗脱，结合时间可确定其分级","考虑缓慢强化瘢痕，按缺损位置确定起源","是肾盂积水的表现，可按范围判定梗阻","提示肾上腺来源，可据此排除肾源性肿瘤"],["连续追踪肾实质、肾门及肿块与肾上腺的关系","测量中央无灌注区占肿块最大切面的比例","比较肿块早期增强强度与邻近肝脏的差值","追踪肿块内粗细动脉并记录最低阻力指数","测量肿块跨越中线的距离及其上下径之比"]],"avoid":[false,false,false]},"C14":{"title":"急性阴囊疼痛时谁在增强","doi":"10.1007/s00247-021-05006-x","leads":["哪项描述最符合原片？","最需先排查的风险是？","在实际急诊高度怀疑扭转时，如何处理与进一步影像检查的关系？"],"options":[["周围组织有强化，睾丸实质未见强化","实质与周围同步增强，局部晚期缺损","壁层未增强，实质均匀高于对侧","实质大部分有灌注，仅上极呈楔形缺损","灶内点状灌注较多，包膜完整环形增强"],["睾丸严重缺血，需警惕扭转","急性附睾睾丸炎伴反应性积液","睾丸附件扭转，睾丸自身灌注良好","阴囊蜂窝织炎伴单纯壁层增厚","睾丸局灶性挫伤伴包膜下血肿"],["立即沟通泌尿外科，不因补查延误评估","待重复造影确认灌注范围后再通知外科","先补精索扭转角度定量再申请专科评估","按周围血流增加先抗感染并短期复查","先等待实验室结果，再根据炎症指标分诊"]],"avoid":[false,false,false]}}, checks=["影像与病例、左右及各时相对应","图像可辨，描述和报告未过度推断","第 1 问信息充足、答案唯一","第 2 问新增线索合理、答案唯一","第 3 问符合专业规范、答案唯一","鉴别、危急风险与临床边界恰当"];
+const el=n=>document.getElementById(n),h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const good='本次未见异议',blank='未填写核对表',labels=['甲','乙'];
+const short=(s,n)=>typeof s==='string'&&s.length<=n,arr=(ar,n,fn)=>Array.isArray(ar)&&ar.length===n&&ar.every(fn),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const other=['两项或以上均合理','证据不足或无合适选项'];
+let rows=[],imports=[];
+function read(raw){
+ if(!raw||raw.length>2000000)throw Error('请提供两份 3.0 评阅文件。');
+ const x=JSON.parse(raw);
+ if(x.type!=='review'||x.edition!=='3.0'||!short(x.source,28)||!/^r[a-z0-9]{6,27}$/.test(x.source)||!arr(x.rubric,6,(s,i)=>s===checks[i])||!Array.isArray(x.items)||x.items.length>56||!x.issues||typeof x.issues!=='object'||Array.isArray(x.issues))throw 0;
+ const map=new Map();
+ for(const y of x.items){
+  if(!y||!short(y.id,3)||!has(catalogue,y.id)||map.has(y.id))throw 0;
+  const c=catalogue[y.id],z=y.independent;
+  if(y.doi!==c.doi||!short(y.note,850)||![good,blank,'建议修订','建议暂缓'].includes(y.opinion))throw 0;
+  if(y.opinion===blank?(y.checked!==null||!z):!arr(y.checked,6,a=>typeof a==='boolean'))throw 0;
+  if(y.opinion===good&&!y.checked.every(Boolean))throw 0;
+  if(z!==null){
+   if(!z||typeof z.firstOnDevice!=='boolean'||!arr(z.choices,3,(v,i)=>c.options[i].includes(v)||other.includes(v))||!arr(z.same,3,(v,i)=>v===(z.choices[i]===c.options[i][0]))||!arr(z.notes,3,s=>short(s,850)))throw 0
+  }
+  map.set(y.id,y)
+ }
+ for(const [k,v] of Object.entries(x.issues))if(!has(catalogue,k)||!short(v,400))throw 0;
+ return {source:x.source,map,issues:x.issues}
+}
+function renderInputs(){
+ el('inputs').innerHTML=labels.map((s,i)=>`<section class="panel readBox"><h2>评阅 ${s}</h2><label class="field">评阅 JSON<input type="file" id="file${i}" accept=".json,application/json,text/plain"></label><textarea rows="3" id="raw${i}" placeholder="也可以粘贴评阅全文" aria-label="评阅 ${s} 的全文"></textarea><p class="hint entrymsg" id="e${i}"></p></section>`).join('');
+ labels.forEach((_,i)=>{
+  const f=el('file'+i),t=el('raw'+i);
+  let token=0;
+  f.onchange=async()=>{
+   const file=f.files[0],my=++token;
+   if(!file)return;
+   t.value='';invalidate();
+   try{
+    if(file.size>2000000)throw 0;
+    const txt=await file.text();if(my!==token||!t.isConnected)return;
+    const z=read(txt);t.value=txt;el('e'+i).textContent=z.map.size+' 例评阅，另有 '+Object.keys(z.issues).length+' 条疑点。'
+   }catch(e){if(my===token&&t.isConnected)el('e'+i).textContent='文件不符或读取失败，请确认版本与导出类型。'}
+  };
+  t.oninput=()=>{token++;f.value='';el('e'+i).textContent='';invalidate()}
+ })
+}
+function invalidate(){
+ rows=[];imports=[];el('out').hidden=true;el('content').innerHTML='';el('brief').innerHTML='';el('msg').textContent='';
+}
+function line(id){
+ let c=catalogue[id],both=imports.map(r=>r.map.get(id)),marks=imports.map(r=>r.issues[id]||''),votes=both.map(r=>r?.independent),agreed=both.every(r=>r?.opinion===good);
+ let near=both.every(Boolean),first=votes.every(z=>z?.firstOnDevice),conflict=[],extra=[];
+ if(!near)extra.push('未凑齐两份病例记录');
+ if(!first)extra.push('未凑齐两份本机初见选答');
+ if(both.some(r=>r&&r.opinion===blank))extra.push('核对表未提交');
+ if(both.some(r=>r&&r.opinion!==good&&r.opinion!==blank))extra.push('有修订或暂缓意见');
+ if(marks.some(Boolean))extra.push('有待核疑点');
+ for(let i=0;i<3;i++){
+  const diff=votes.every(Boolean)&&votes[0].choices[i]!==votes[1].choices[i];
+  if(diff)conflict.push('第 '+(i+1)+' 问选答不同');
+  else if(votes.some(z=>z&&!z.same[i]))conflict.push('第 '+(i+1)+' 问与参考不一致')
+ }
+ const unverified=checks.filter((_,i)=>both.some(r=>r?.checked&&!r.checked[i]));
+ if(unverified.length)extra.push('核对项未全选');
+ const ok=agreed&&first&&!extra.length&&!conflict.length;
+ return {id,c,both,marks,votes,ok,first,near,unverified,conflict,desc:[...conflict,...extra].join('，')||'两份初见选答符合参考，六项均已勾选'}
+}
+function make(){
+ invalidate();
+ try{
+  imports=labels.map((_,i)=>read(el('raw'+i).value.trim()));
+  if(imports[0].source===imports[1].source){el('msg').textContent='两份来自相同进度，请换一份独立记录。';imports=[];return}
+  const ids=Object.keys(catalogue).filter(id=>imports.some(a=>a.map.has(id)||a.issues[id]));
+  if(!ids.length){el('msg').textContent='两份文件均没有可比较的记录。';return}
+  rows=ids.map(line).sort((a,b)=>Number(a.ok)-Number(b.ok)||b.conflict.length-a.conflict.length||a.id.localeCompare(b.id));
+  let overlap=rows.filter(d=>d.near).length;
+  el('out').hidden=false;
+  el('brief').innerHTML=`<h2>共 ${rows.length} 例 · 双方有记录 ${overlap} 例</h2><p>其中 ${rows.filter(r=>r.first).length} 例双方都标为本机初见独立选答。${rows.filter(r=>r.conflict.length).length} 例有选答分歧或与参考不一致。包括缺项在内，${rows.filter(r=>!r.ok).length} 例需进一步核对。</p><p class="hint">意见相符不能替代机构审核。以下内容可能揭示答案，疑点单列，不作为独立审核意见。</p><div class="actions"><button id="filter" class="soft">只看待核</button><button id="csv" class="soft">导出对照 CSV</button></div>`;
+  el('csv').onclick=csv;let only=false;
+  el('filter').onclick=()=>{only=!only;el('filter').textContent=only?'查看全部':'只看待核';show(only)};
+  show(false);el('brief').scrollIntoView({block:'start'})
+ }catch(e){invalidate();el('msg').textContent='内容不完整、题目版本不一致或选错文件。请分别粘贴两份原始评阅 JSON。'}
+}
+function show(only){
+ el('content').innerHTML=rows.filter(d=>!only||!d.ok).map(d=>`<article class="panel"><div class="between"><h2>${d.id}</h2><b class="${d.ok?'opp':'hold'}">${d.ok?'记录相符':'待核'}</b></div><p>${h(d.desc)}</p>
+ <details><summary>打开选答与意见 · 含参考</summary><div class="pad"><p class="revLead">${h(d.c.title)}</p>
+ <div class="sideR">${d.both.map((y,i)=>`<div><b>${labels[i]}　${h(y?.opinion||'无记录')}</b><p>${d.votes[i]?d.votes[i].firstOnDevice?'本机初见选答':'曾接触后选答':'无独立选答'}</p>${y?.note?`<p>${h(y.note)}</p>`:''}${d.marks[i]?`<p>另有疑点　${h(d.marks[i])}</p>`:''}</div>`).join('')}</div>
+ ${d.unverified.length?`<p>有未勾选项　${h(d.unverified.join('、'))}</p>`:''}
+ ${d.c.leads.map((t,j)=>`<p class="revLead">${j+1}　${h(t)}</p><p>${d.c.avoid[j]?'应排除的说法':'参考项'}　${h(d.c.options[j][0])}</p>
+ <div class="sideR">${d.votes.map((z,i)=>`<div><b>${labels[i]}</b>　${h(z?.choices[j]||'未选答')}${z?.notes[j]?`<p>${h(z.notes[j])}</p>`:''}</div>`).join('')}</div>`).join('')}
+ <p>DOI　${h(d.c.doi)}</p></div></details></article>`).join('')||'<p class="hint">本次没有待核记录。</p>'
+}
+function csv(){
+ const out=[['病例','题号','本题提问','题型','参考项','甲选答','乙选答','甲本机初见','乙本机初见','甲核对项1至6','乙核对项1至6','甲意见','乙意见','甲修订说明','乙修订说明','甲本问备注','乙本问备注','甲另记疑点','乙另记疑点','病例核对提示','原文DOI','讨论后处理','处理依据']];
+ for(const d of rows) d.c.leads.forEach((t,j)=>out.push([d.id,j+1,t,d.c.avoid[j]?'反向':'正向',d.c.options[j][0],...d.votes.map(z=>z?.choices[j]),...d.votes.map(z=>!z?'':z.firstOnDevice?'是':'否'),...d.both.map(y=>y?.checked?.map(s=>s?'✓':'·').join(' ')),...d.both.map(y=>y?.opinion),...d.both.map(y=>y?.note),...d.votes.map(z=>z?.notes[j]),...d.marks,d.desc,d.c.doi,'','']));
+ const qt=s=>'"'+String(s??'').replace(/^\s*([=+@\-\t\r])/,"'$1").replaceAll('"','""')+'"';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+out.map(r=>r.map(qt).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='影像进阶_评阅对照.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),45000)
+}
+el('pair').onclick=make;el('clear').onclick=()=>{invalidate();renderInputs()};renderInputs();
+</script></body></html>
