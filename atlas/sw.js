@@ -24,7 +24,7 @@ self.addEventListener('fetch',event=>{
    try{return await fetch(req)}catch(_){return (await saved)||Response.error()}
   })());return
  }
- if(!(href.startsWith(prefix)&&/^m\/[hgec]\d\d-\d[sf]?\.(mp4|jpg)$/.test(href.slice(prefix.length)))&&href!==root('../icon.svg')&&href!==root('../apple.png'))return;
+ if(!(href.startsWith(prefix)&&/^(?:m\/[hgec]\d\d-\d[sf]?|j\/j[1-4]-[1-3]f?)\.(mp4|jpg)$/.test(href.slice(prefix.length)))&&href!==root('../icon.svg')&&href!==root('../apple.png'))return;
  event.respondWith((async()=>{
   const cached=await caches.match(href,{cacheName:store}).catch(()=>null);
   if(!cached)return fetch(req);
